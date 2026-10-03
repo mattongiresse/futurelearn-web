@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
@@ -38,17 +39,14 @@ class _ContactPageState extends State<ContactPage> {
 
   Future<void> _submitForm() async {
     if (_formKey.currentState!.validate()) {
-      // Pour l'instant on affiche juste un message de succès
-      // Plus tard on pourra envoyer vers un backend ou email
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Message envoyé avec succès ! Nous vous contacterons bientôt.'),
+        SnackBar(
+          content: const Text('Message envoyé avec succès ! Nous vous contacterons bientôt.'),
           backgroundColor: AppColors.success,
           behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
       );
-
-      // Réinitialiser le formulaire
       _formKey.currentState!.reset();
       _nameController.clear();
       _emailController.clear();
@@ -71,36 +69,30 @@ class _ContactPageState extends State<ContactPage> {
     final isMobile = width < 800;
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Header simple
+            // Header
             Container(
               width: double.infinity,
-              padding: EdgeInsets.symmetric(
-                horizontal: isMobile ? 20 : 40,
-                vertical: 16,
-              ),
-              color: AppColors.primary,
+              padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 32, vertical: 12),
+              color: AppColors.black,
               child: Row(
                 children: [
                   IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: () => context.go('/'),
+                    icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Contactez-nous',
-                    style: AppTextStyles.h4.copyWith(color: Colors.white),
-                  ),
+                  const SizedBox(width: 4),
+                  Text('Contactez-nous', style: AppTextStyles.h4.copyWith(color: Colors.white, fontSize: 16)),
                 ],
               ),
             ),
 
-            // Contenu principal
             Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: isMobile ? 20 : 60,
+                horizontal: isMobile ? 20 : 48,
                 vertical: 40,
               ),
               child: isMobile
@@ -108,7 +100,7 @@ class _ContactPageState extends State<ContactPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         _buildContactInfo(),
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 36),
                         _buildContactForm(),
                       ],
                     )
@@ -116,7 +108,7 @@ class _ContactPageState extends State<ContactPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Expanded(flex: 2, child: _buildContactInfo()),
-                        const SizedBox(width: 60),
+                        const SizedBox(width: 48),
                         Expanded(flex: 3, child: _buildContactForm()),
                       ],
                     ),
@@ -131,30 +123,31 @@ class _ContactPageState extends State<ContactPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Parlons de votre projet', style: AppTextStyles.h2),
+        Text('Parlons de votre projet', style: AppTextStyles.h2.copyWith(fontSize: 26, color: AppColors.black)),
+        const SizedBox(height: 8),
+        Container(width: 50, height: 3, decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(2))),
         const SizedBox(height: 16),
         Text(
-          'Remplissez le formulaire ou contactez-nous directement. Notre équipe vous répondra dans les plus brefs délais.',
-          style: AppTextStyles.bodyLarge,
+          'Remplissez le formulaire ou contactez-nous directement. Notre équipe vous répondra rapidement.',
+          style: AppTextStyles.bodyLarge.copyWith(color: AppColors.textSecondary, height: 1.5),
         ),
-        const SizedBox(height: 32),
-
+        const SizedBox(height: 28),
         _infoRow(Icons.email_outlined, 'Email', AppConstants.email),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         _infoRow(Icons.phone_outlined, 'Téléphone', AppConstants.phone),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         _infoRow(Icons.location_on_outlined, 'Adresse', AppConstants.address),
-        const SizedBox(height: 32),
-
-        // Bouton WhatsApp
+        const SizedBox(height: 28),
         ElevatedButton.icon(
           onPressed: _openWhatsApp,
-          icon: const Icon(Icons.chat),
+          icon: const Icon(Icons.chat_rounded, size: 20),
           label: const Text('Discuter sur WhatsApp'),
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF25D366),
             foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            elevation: 0,
           ),
         ),
       ],
@@ -165,18 +158,15 @@ class _ContactPageState extends State<ContactPage> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: AppColors.primary, size: 22),
+        Icon(icon, color: AppColors.primary, size: 20),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: AppTextStyles.bodySmall),
+              Text(label, style: AppTextStyles.bodySmall.copyWith(color: AppColors.textLight)),
               const SizedBox(height: 2),
-              Text(value, style: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.textPrimary,
-                fontWeight: FontWeight.w500,
-              )),
+              Text(value, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.black, fontWeight: FontWeight.w500)),
             ],
           ),
         ),
@@ -186,16 +176,12 @@ class _ContactPageState extends State<ContactPage> {
 
   Widget _buildContactForm() {
     return Container(
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(26),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
-          BoxShadow(
-            color: AppColors.shadow,
-            blurRadius: 15,
-            offset: const Offset(0, 5),
-          ),
+          BoxShadow(color: AppColors.primary.withValues(alpha: 0.06), blurRadius: 20, offset: const Offset(0, 8)),
         ],
       ),
       child: Form(
@@ -203,109 +189,80 @@ class _ContactPageState extends State<ContactPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Envoyez-nous un message', style: AppTextStyles.h3),
-            const SizedBox(height: 24),
-
-            // Nom
+            Text('Envoyez-nous un message', style: AppTextStyles.h3.copyWith(color: AppColors.black)),
+            const SizedBox(height: 22),
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Nom complet *',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.person_outline),
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Veuillez entrer votre nom';
-                }
-                return null;
-              },
+              decoration: _inputDecoration('Nom complet *', Icons.person_outline),
+              validator: (v) => (v == null || v.trim().isEmpty) ? 'Veuillez entrer votre nom' : null,
             ),
-            const SizedBox(height: 16),
-
-            // Email
+            const SizedBox(height: 14),
             TextFormField(
               controller: _emailController,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email *',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.email_outlined),
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Veuillez entrer votre email';
-                }
-                if (!value.contains('@')) {
-                  return 'Email invalide';
-                }
+              decoration: _inputDecoration('Email *', Icons.email_outlined),
+              validator: (v) {
+                if (v == null || v.trim().isEmpty) return 'Veuillez entrer votre email';
+                if (!v.contains('@')) return 'Email invalide';
                 return null;
               },
             ),
-            const SizedBox(height: 16),
-
-            // Téléphone
+            const SizedBox(height: 14),
             TextFormField(
               controller: _phoneController,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                labelText: 'Téléphone',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.phone_outlined),
-              ),
+              decoration: _inputDecoration('Téléphone', Icons.phone_outlined),
             ),
-            const SizedBox(height: 16),
-
-            // Service
+            const SizedBox(height: 14),
             DropdownButtonFormField<String>(
               value: _selectedService,
-              decoration: const InputDecoration(
-                labelText: 'Service souhaité',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.miscellaneous_services_outlined),
-              ),
-              items: _services
-                  .map((s) => DropdownMenuItem(value: s, child: Text(s)))
-                  .toList(),
-              onChanged: (value) => setState(() => _selectedService = value),
+              decoration: _inputDecoration('Service souhaité', Icons.miscellaneous_services_outlined),
+              items: _services.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
+              onChanged: (v) => setState(() => _selectedService = v),
             ),
-            const SizedBox(height: 16),
-
-            // Message
+            const SizedBox(height: 14),
             TextFormField(
               controller: _messageController,
               maxLines: 5,
-              decoration: const InputDecoration(
-                labelText: 'Votre message *',
-                border: OutlineInputBorder(),
-                alignLabelWithHint: true,
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Veuillez écrire un message';
-                }
-                return null;
-              },
+              decoration: _inputDecoration('Votre message *', null).copyWith(alignLabelWithHint: true),
+              validator: (v) => (v == null || v.trim().isEmpty) ? 'Veuillez écrire un message' : null,
             ),
-            const SizedBox(height: 28),
-
-            // Bouton Envoyer
+            const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: _submitForm,
                 style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: AppColors.black,
                   padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  elevation: 0,
                 ),
-                child: const Text(
-                  'Envoyer le message',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                ),
+                child: const Text('Envoyer le message', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  InputDecoration _inputDecoration(String label, IconData? icon) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: icon != null ? Icon(icon, color: AppColors.primary, size: 20) : null,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: Colors.grey.shade300),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+      ),
+      filled: true,
+      fillColor: AppColors.background,
     );
   }
 }

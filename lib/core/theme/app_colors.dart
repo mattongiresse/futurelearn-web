@@ -1,25 +1,28 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Couleurs principales de FUTURELEAN AND SERVICE
-  static const Color primary = Color(0xFF1B4F72);      // Bleu foncé professionnel
-  static const Color primaryLight = Color(0xFF2874A6); // Bleu moyen
-  static const Color secondary = Color(0xFF3498DB);    // Bleu clair
-  static const Color accent = Color(0xFF2ECC71);       // Vert confiance (optionnel)
+  // === Couleurs principales FUTURELEAN ===
+  static const Color primary = Color(0xFF0D47A1);      // Bleu profond
+  static const Color primaryLight = Color(0xFF1976D2); // Bleu moyen
+  static const Color accent = Color(0xFFF9A825);       // Jaune / Or
+  static const Color accentDark = Color(0xFFF57F17);   // Jaune foncé
 
-  // Neutres
-  static const Color background = Color(0xFFF8F9FA);
+  // === Noirs & textes ===
+  static const Color black = Color(0xFF0A0A0A);
+  static const Color textPrimary = Color(0xFF121212);
+  static const Color textSecondary = Color(0xFF424242);
+  static const Color textLight = Color(0xFF757575);
+
+  // === Fonds ===
+  static const Color background = Color(0xFFF5F7FA);
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color textPrimary = Color(0xFF1C2833);
-  static const Color textSecondary = Color(0xFF5D6D7E);
-  static const Color textLight = Color(0xFF85929E);
 
-  // États
-  static const Color success = Color(0xFF27AE60);
-  static const Color error = Color(0xFFE74C3C);
-  static const Color warning = Color(0xFFF39C12);
+  // === États ===
+  static const Color success = Color(0xFF2E7D32);
+  static const Color error = Color(0xFFC62828);
+  static const Color warning = Color(0xFFF9A825);
 
-  // Autres
-  static const Color divider = Color(0xFFD5D8DC);
+  // === Autres ===
+  static const Color divider = Color(0xFFE0E0E0);
   static const Color shadow = Color(0x1A000000);
 }
