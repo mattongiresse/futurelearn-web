@@ -1,13 +1,13 @@
 class AppConstants {
   // Informations de l'agence
-  static const String appName = 'FUTURELEAN AND SERVICE';
+  static const String appName = 'FUTURELEARN AND SERVICES';
   static const String tagline = 'Votre partenaire de confiance pour l\'immigration';
   
   // Coordonnées (à modifier avec les vraies infos)
-  static const String email = 'contact@futureleanandservice.com';
-  static const String phone = '237 690 832 863';
-  static const String whatsapp = '237690832863'; // Format international sans espaces
-  static const String address = 'mattongiressem@gmail.com';
+  static const String email = 'anto.flory.future@gmail.com';
+  static const String phone = '237 674 45 92 36';
+  static const String whatsapp = '237 674 45 92 36'; // Format international sans espaces
+  static const String address = 'Yaounde 3(BIYEM-ASSI), Rue 7.265';
 
   // Réseaux sociaux (optionnel)
   static const String facebookUrl = '';

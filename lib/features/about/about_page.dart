@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+//import '../../core/widgets/site_header.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -17,7 +17,7 @@ class AboutPage extends StatelessWidget {
         child: Column(
           children: [
             // Header
-            _buildHeader(context, isMobile, 'À propos de nous'),
+           // const SiteHeader(currentRoute: '/about'),
 
             // Hero
             Container(
@@ -96,24 +96,6 @@ class AboutPage extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, bool isMobile, String title) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 32, vertical: 12),
-      color: AppColors.black,
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => context.go('/'),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-          ),
-          const SizedBox(width: 4),
-          Text(title, style: AppTextStyles.h4.copyWith(color: Colors.white, fontSize: 16)),
-        ],
       ),
     );
   }

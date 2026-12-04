@@ -1,9 +1,30 @@
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 class AppTheme {
   static ThemeData get lightTheme {
+    final TextTheme baseTextTheme = const TextTheme();
+
+    final TextTheme interTextTheme = baseTextTheme.copyWith(
+      displayLarge: GoogleFonts.inter(),
+      displayMedium: GoogleFonts.inter(),
+      displaySmall: GoogleFonts.inter(),
+      headlineLarge: GoogleFonts.inter(),
+      headlineMedium: GoogleFonts.inter(),
+      headlineSmall: GoogleFonts.inter(),
+      titleLarge: GoogleFonts.inter(),
+      titleMedium: GoogleFonts.inter(),
+      titleSmall: GoogleFonts.inter(),
+      bodyLarge: GoogleFonts.inter(),
+      bodyMedium: GoogleFonts.inter(),
+      bodySmall: GoogleFonts.inter(),
+      labelLarge: GoogleFonts.inter(),
+      labelMedium: GoogleFonts.inter(),
+      labelSmall: GoogleFonts.inter(),
+    );
+
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
@@ -15,7 +36,7 @@ class AppTheme {
         surface: AppColors.surface,
         error: AppColors.error,
       ),
-      textTheme: GoogleFonts.interTextTheme(),
+      textTheme: interTextTheme,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,

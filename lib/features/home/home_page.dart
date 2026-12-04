@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/theme/app_colors.dart';
@@ -18,9 +18,9 @@ class HomePage extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            _buildHeader(context, isMobile),
+           // _buildHeader(context, isMobile),
             _buildHero(context, isMobile),
-            _buildServices(context, isMobile),
+            _buildCountries(context, isMobile),
             _buildWhyUs(context, isMobile),
             _buildCta(context, isMobile),
             _buildFooter(context, isMobile),
@@ -31,7 +31,7 @@ class HomePage extends StatelessWidget {
   }
 
   // ==================== HEADER ====================
-  Widget _buildHeader(BuildContext context, bool isMobile) {
+  /*Widget _buildHeader(BuildContext context, bool isMobile) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(
@@ -114,7 +114,7 @@ class HomePage extends StatelessWidget {
         ],
       ),
     );
-  }
+  }*/
 
   // Bouton de navigation en forme de pilule
   Widget _navPill(BuildContext context, String title, String route, {bool isActive = false}) {
@@ -265,17 +265,11 @@ class HomePage extends StatelessWidget {
   }
 
     // ==================== SERVICES ====================
-  Widget _buildServices(BuildContext context, bool isMobile) {
-    final services = [
-      {'icon': Icons.school_rounded, 'title': 'Visa Étudiant', 'desc': 'Accompagnement complet pour vos études à l\'étranger : dossier, motivation et suivi.'},
-      {'icon': Icons.work_rounded, 'title': 'Visa Travail', 'desc': 'Obtenez votre autorisation de travail et votre contrat dans les meilleures conditions.'},
-      {'icon': Icons.family_restroom_rounded, 'title': 'Regroupement Familial', 'desc': 'Réunissez votre famille grâce à un dossier solide et un suivi attentif.'},
-      {'icon': Icons.flight_takeoff_rounded, 'title': 'Immigration Permanente', 'desc': 'Construisez votre avenir dans un nouveau pays avec un accompagnement sur-mesure.'},
-    ];
-
+  
+  // ==================== NOS PAYS ====================
+  Widget _buildCountries(BuildContext context, bool isMobile) {
     return Container(
       width: double.infinity,
-      // === IMAGE DE FOND ===
       decoration: const BoxDecoration(
         image: DecorationImage(
           image: AssetImage('assets/images/voyage_bg.png'),
@@ -283,10 +277,7 @@ class HomePage extends StatelessWidget {
         ),
       ),
       child: Container(
-        // Overlay sombre pour que le texte reste lisible
-        decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.55),
-        ),
+        color: Colors.black.withValues(alpha: 0.55),
         padding: EdgeInsets.symmetric(
           horizontal: isMobile ? 20 : 40,
           vertical: isMobile ? 50 : 80,
@@ -294,11 +285,12 @@ class HomePage extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              'Nos Services',
+              'Nos pays de destination',
               style: AppTextStyles.h2.copyWith(
                 fontSize: isMobile ? 26 : 32,
                 color: Colors.white,
               ),
+              textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Container(
@@ -311,80 +303,16 @@ class HomePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Des solutions claires et adaptées à chaque projet',
+              'Explorez les destinations qui peuvent accueillir votre projet.',
               style: AppTextStyles.bodyLarge.copyWith(
                 color: Colors.white.withValues(alpha: 0.9),
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 44),
-
-            isMobile
-                ? Column(
-                    children: services.asMap().entries.map((e) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: _serviceCard(
-                          icon: e.value['icon'] as IconData,
-                          title: e.value['title'] as String,
-                          desc: e.value['desc'] as String,
-                        ).animate().fadeIn(delay: (80 * e.key).ms).slideY(begin: 0.1),
-                      );
-                    }).toList(),
-                  )
-                : Row(
-                    children: services.asMap().entries.map((e) {
-                      return Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: _serviceCard(
-                            icon: e.value['icon'] as IconData,
-                            title: e.value['title'] as String,
-                            desc: e.value['desc'] as String,
-                          ).animate().fadeIn(delay: (100 * e.key).ms).slideY(begin: 0.1),
-                        ),
-                      );
-                    }).toList(),
-                  ),
+            const SizedBox(height: 35),
+            const CountriesMarquee(),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _serviceCard({required IconData icon, required String title, required String desc}) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(26),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.06),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-        border: Border.all(color: Colors.grey.shade100),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 50,
-            height: 50,
-            decoration: BoxDecoration(
-              color: AppColors.accent.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, color: AppColors.primary, size: 26),
-          ),
-          const SizedBox(height: 18),
-          Text(title, style: AppTextStyles.h4.copyWith(fontSize: 17, color: AppColors.black)),
-          const SizedBox(height: 8),
-          Text(desc, style: AppTextStyles.bodyMedium.copyWith(height: 1.5, color: AppColors.textSecondary)),
-        ],
       ),
     );
   }
@@ -559,4 +487,146 @@ class HomePage extends StatelessWidget {
       ),
     );
   }
+}
+
+
+class CountriesMarquee extends StatefulWidget {
+  const CountriesMarquee({super.key});
+
+  @override
+  State<CountriesMarquee> createState() =>
+      _CountriesMarqueeState();
+}
+
+class _CountriesMarqueeState extends State<CountriesMarquee>
+    with SingleTickerProviderStateMixin {
+
+  late final AnimationController _controller;
+
+  static const double cardWidth = 160;
+  static const double gap = 24;
+
+  static const List<Map<String, String>> countries = [
+    {'name': 'Canada', 'code': 'ca'},
+    {'name': 'Allemagne', 'code': 'de'},
+    {'name': 'France', 'code': 'fr'},
+    {'name': 'Turquie', 'code': 'tr'},
+    {'name': 'Luxembourg', 'code': 'lu'},
+    {'name': 'Royaume-Uni', 'code': 'gb'},
+    {'name': 'Suisse', 'code': 'ch'},
+    {'name': 'Chine', 'code': 'cn'},
+  ];
+
+  double get sequenceWidth =>
+      countries.length * (cardWidth + gap);
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 35),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Widget countryCard(Map<String, String> country) {
+    return Container(
+      width: cardWidth,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 15,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.network(
+              'https://flagcdn.com/w320/${country['code']}.png',
+              width: 90,
+              height: 60,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return const SizedBox(
+                  width: 100,
+                  height: 65,
+                  child: Icon(Icons.flag, size: 35),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 15),
+          Text(
+            country['name']!,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.h4.copyWith(
+              fontSize: 16,
+              color: AppColors.black,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  
+@override
+Widget build(BuildContext context) {
+  return ClipRect(
+    child: SizedBox(
+      height: 160,
+      width: double.infinity,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return Stack(
+            clipBehavior: Clip.hardEdge,
+            children: [
+              AnimatedBuilder(
+                animation: _controller,
+                builder: (context, child) {
+                  final offset =
+                      -sequenceWidth +
+                      (_controller.value * sequenceWidth);
+
+                  return Positioned(
+                    left: offset,
+                    top: 0,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final country in countries) ...[
+                          countryCard(country),
+                          const SizedBox(width: gap),
+                        ],
+                        for (final country in countries) ...[
+                          countryCard(country),
+                          const SizedBox(width: gap),
+                        ],
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
+          );
+        },
+      ),
+    ),
+  );
+}
 }

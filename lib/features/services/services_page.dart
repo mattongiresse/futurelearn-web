@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
+//import '../../core/widgets/site_header.dart';
 
 class ServicesPage extends StatelessWidget {
   const ServicesPage({super.key});
@@ -13,11 +13,12 @@ class ServicesPage extends StatelessWidget {
 
     final services = [
       {'icon': Icons.school_rounded, 'title': 'Visa Étudiant', 'description': 'Nous vous accompagnons dans toutes les étapes : choix de l\'établissement, constitution du dossier, lettre de motivation, preuves financières et suivi jusqu\'à l\'obtention du visa.'},
-      {'icon': Icons.work_rounded, 'title': 'Visa Travail / Passeport Talent', 'description': 'Accompagnement pour les offres d\'emploi, le contrat de travail, les autorisations et le dépôt du dossier auprès des autorités compétentes.'},
+      {'icon': Icons.work_rounded, 'title': 'Visa Travail ', 'description': 'Accompagnement pour les offres d\'emploi, le contrat de travail, les autorisations et le dépôt du dossier auprès des autorités compétentes.'},
       {'icon': Icons.family_restroom_rounded, 'title': 'Regroupement Familial', 'description': 'Aide complète pour réunir votre famille : constitution du dossier, documents requis, suivi administratif et conseils personnalisés.'},
       {'icon': Icons.flight_takeoff_rounded, 'title': 'Immigration Permanente', 'description': 'Étude de votre profil, choix du programme adapté, préparation du dossier et accompagnement jusqu\'à la décision finale.'},
       {'icon': Icons.description_rounded, 'title': 'Assistance Administrative', 'description': 'Aide à la rédaction de documents, vérification de dossiers, traduction et préparation aux entretiens.'},
       {'icon': Icons.support_agent_rounded, 'title': 'Conseil & Orientation', 'description': 'Séance de conseil personnalisée pour évaluer votre projet et définir la meilleure stratégie d\'immigration.'},
+      {'icon': Icons.school_rounded, 'title': 'Formations', 'description': 'Programmes d\'apprentissage et préparation linguistique ou professionnelle pour réussir votre intégration.'},
     ];
 
     return Scaffold(
@@ -25,7 +26,7 @@ class ServicesPage extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            _buildHeader(context, isMobile, 'Nos Services'),
+           // const SiteHeader(currentRoute: '/services'),
 
             Padding(
               padding: EdgeInsets.symmetric(
@@ -66,24 +67,6 @@ class ServicesPage extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, bool isMobile, String title) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 32, vertical: 12),
-      color: AppColors.black,
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => context.go('/'),
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-          ),
-          const SizedBox(width: 4),
-          Text(title, style: AppTextStyles.h4.copyWith(color: Colors.white, fontSize: 16)),
-        ],
       ),
     );
   }

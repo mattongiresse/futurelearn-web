@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
 import '../../core/constants/app_constants.dart';
@@ -14,11 +16,14 @@ class ContactPage extends StatefulWidget {
 
 class _ContactPageState extends State<ContactPage> {
   final _formKey = GlobalKey<FormState>();
+
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
   final _messageController = TextEditingController();
+
   String? _selectedService;
+  bool _isSending = false;
 
   final List<String> _services = [
     'Visa Étudiant',
@@ -37,29 +42,108 @@ class _ContactPageState extends State<ContactPage> {
     super.dispose();
   }
 
-  Future<void> _submitForm() async {
-    if (_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Message envoyé avec succès ! Nous vous contacterons bientôt.'),
-          backgroundColor: AppColors.success,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+  // ENREGISTREMENT DU CONTACT ET PREPARATION DE L'EMAIL
+  
+Future<void> _submitForm() async {
+  if (_isSending) return;
+
+  if (!_formKey.currentState!.validate()) return;
+
+  setState(() {
+    _isSending = true;
+  });
+
+  try {
+    final name = _nameController.text.trim();
+    final email = _emailController.text.trim();
+    final phone = _phoneController.text.trim();
+    final service = _selectedService ?? 'Non précisé';
+    final message = _messageController.text.trim();
+
+    final firestore = FirebaseFirestore.instance;
+
+    final contactRef = firestore.collection('contacts').doc();
+
+    print('Préparation du contact : ${contactRef.id}');
+
+    await contactRef.set({
+      'name': name,
+      'email': email,
+      'phone': phone,
+      'service': service,
+      'message': message,
+      'createdAt': FieldValue.serverTimestamp(),
+      'status': 'unread',
+    }).timeout(const Duration(seconds: 15));
+
+    print('Contact enregistré avec succès !');
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text(
+          'Votre message a bien été enregistré. Nous vous contacterons bientôt.',
         ),
-      );
-      _formKey.currentState!.reset();
-      _nameController.clear();
-      _emailController.clear();
-      _phoneController.clear();
-      _messageController.clear();
-      setState(() => _selectedService = null);
+        backgroundColor: AppColors.success,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+
+    _formKey.currentState!.reset();
+    _nameController.clear();
+    _emailController.clear();
+    _phoneController.clear();
+    _messageController.clear();
+
+    setState(() {
+      _selectedService = null;
+    });
+
+  } catch (e) {
+    print('ERREUR ENREGISTREMENT : $e');
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Échec de l’enregistrement : $e'),
+        backgroundColor: Colors.red,
+      ),
+    );
+
+  } finally {
+    if (mounted) {
+      setState(() {
+        _isSending = false;
+      });
     }
   }
+}
 
+
+  // OUVERTURE DE WHATSAPP
   Future<void> _openWhatsApp() async {
-    final url = Uri.parse('https://wa.me/${AppConstants.whatsapp}');
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url, mode: LaunchMode.externalApplication);
+    final url = Uri.parse(
+      'https://wa.me/${AppConstants.whatsapp}',
+    );
+
+    try {
+      if (await canLaunchUrl(url)) {
+        await launchUrl(
+          url,
+          mode: LaunchMode.externalApplication,
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Impossible d’ouvrir WhatsApp.'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -73,23 +157,6 @@ class _ContactPageState extends State<ContactPage> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Header
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(horizontal: isMobile ? 12 : 32, vertical: 12),
-              color: AppColors.black,
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => context.go('/'),
-                    icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
-                  ),
-                  const SizedBox(width: 4),
-                  Text('Contactez-nous', style: AppTextStyles.h4.copyWith(color: Colors.white, fontSize: 16)),
-                ],
-              ),
-            ),
-
             Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: isMobile ? 20 : 48,
@@ -107,9 +174,15 @@ class _ContactPageState extends State<ContactPage> {
                   : Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(flex: 2, child: _buildContactInfo()),
+                        Expanded(
+                          flex: 2,
+                          child: _buildContactInfo(),
+                        ),
                         const SizedBox(width: 48),
-                        Expanded(flex: 3, child: _buildContactForm()),
+                        Expanded(
+                          flex: 3,
+                          child: _buildContactForm(),
+                        ),
                       ],
                     ),
             ),
@@ -119,24 +192,54 @@ class _ContactPageState extends State<ContactPage> {
     );
   }
 
+  // INFORMATIONS DE CONTACT
   Widget _buildContactInfo() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Parlons de votre projet', style: AppTextStyles.h2.copyWith(fontSize: 26, color: AppColors.black)),
+        Text(
+          'Parlons de votre projet',
+          style: AppTextStyles.h2.copyWith(
+            fontSize: 26,
+            color: AppColors.black,
+          ),
+        ),
         const SizedBox(height: 8),
-        Container(width: 50, height: 3, decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(2))),
+        Container(
+          width: 50,
+          height: 3,
+          decoration: BoxDecoration(
+            color: AppColors.accent,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
         const SizedBox(height: 16),
         Text(
-          'Remplissez le formulaire ou contactez-nous directement. Notre équipe vous répondra rapidement.',
-          style: AppTextStyles.bodyLarge.copyWith(color: AppColors.textSecondary, height: 1.5),
+          'Remplissez le formulaire ou contactez-nous directement. '
+          'Notre équipe vous répondra rapidement.',
+          style: AppTextStyles.bodyLarge.copyWith(
+            color: AppColors.textSecondary,
+            height: 1.5,
+          ),
         ),
         const SizedBox(height: 28),
-        _infoRow(Icons.email_outlined, 'Email', AppConstants.email),
+        _infoRow(
+          Icons.email_outlined,
+          'Email',
+          AppConstants.email,
+        ),
         const SizedBox(height: 14),
-        _infoRow(Icons.phone_outlined, 'Téléphone', AppConstants.phone),
+        _infoRow(
+          Icons.phone_outlined,
+          'Téléphone',
+          AppConstants.phone,
+        ),
         const SizedBox(height: 14),
-        _infoRow(Icons.location_on_outlined, 'Adresse', AppConstants.address),
+        _infoRow(
+          Icons.location_on_outlined,
+          'Adresse',
+          AppConstants.address,
+        ),
         const SizedBox(height: 28),
         ElevatedButton.icon(
           onPressed: _openWhatsApp,
@@ -145,8 +248,13 @@ class _ContactPageState extends State<ContactPage> {
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF25D366),
             foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 22,
+              vertical: 14,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+            ),
             elevation: 0,
           ),
         ),
@@ -154,19 +262,39 @@ class _ContactPageState extends State<ContactPage> {
     );
   }
 
-  Widget _infoRow(IconData icon, String label, String value) {
+  // LIGNE D'INFORMATION
+  Widget _infoRow(
+    IconData icon,
+    String label,
+    String value,
+  ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, color: AppColors.primary, size: 20),
+        Icon(
+          icon,
+          color: AppColors.primary,
+          size: 20,
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(label, style: AppTextStyles.bodySmall.copyWith(color: AppColors.textLight)),
+              Text(
+                label,
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: AppColors.textLight,
+                ),
+              ),
               const SizedBox(height: 2),
-              Text(value, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.black, fontWeight: FontWeight.w500)),
+              Text(
+                value,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.black,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ],
           ),
         ),
@@ -174,6 +302,7 @@ class _ContactPageState extends State<ContactPage> {
     );
   }
 
+  // FORMULAIRE DE CONTACT
   Widget _buildContactForm() {
     return Container(
       padding: const EdgeInsets.all(26),
@@ -181,7 +310,11 @@ class _ContactPageState extends State<ContactPage> {
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
-          BoxShadow(color: AppColors.primary.withValues(alpha: 0.06), blurRadius: 20, offset: const Offset(0, 8)),
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
         ],
       ),
       child: Form(
@@ -189,57 +322,145 @@ class _ContactPageState extends State<ContactPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Envoyez-nous un message', style: AppTextStyles.h3.copyWith(color: AppColors.black)),
+            Text(
+              'Envoyez-nous un message',
+              style: AppTextStyles.h3.copyWith(
+                color: AppColors.black,
+              ),
+            ),
             const SizedBox(height: 22),
+
+            // NOM COMPLET
             TextFormField(
               controller: _nameController,
-              decoration: _inputDecoration('Nom complet *', Icons.person_outline),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Veuillez entrer votre nom' : null,
-            ),
-            const SizedBox(height: 14),
-            TextFormField(
-              controller: _emailController,
-              keyboardType: TextInputType.emailAddress,
-              decoration: _inputDecoration('Email *', Icons.email_outlined),
+              enabled: !_isSending,
+              decoration: _inputDecoration(
+                'Nom complet *',
+                Icons.person_outline,
+              ),
               validator: (v) {
-                if (v == null || v.trim().isEmpty) return 'Veuillez entrer votre email';
-                if (!v.contains('@')) return 'Email invalide';
+                if (v == null || v.trim().isEmpty) {
+                  return 'Veuillez entrer votre nom';
+                }
                 return null;
               },
             ),
             const SizedBox(height: 14),
+
+            // EMAIL
+            TextFormField(
+              controller: _emailController,
+              enabled: !_isSending,
+              keyboardType: TextInputType.emailAddress,
+              decoration: _inputDecoration(
+                'Email *',
+                Icons.email_outlined,
+              ),
+              validator: (v) {
+                if (v == null || v.trim().isEmpty) {
+                  return 'Veuillez entrer votre email';
+                }
+
+                final emailRegex = RegExp(
+                  r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                );
+
+                if (!emailRegex.hasMatch(v.trim())) {
+                  return 'Adresse email invalide';
+                }
+
+                return null;
+              },
+            ),
+            const SizedBox(height: 14),
+
+            // TELEPHONE
             TextFormField(
               controller: _phoneController,
+              enabled: !_isSending,
               keyboardType: TextInputType.phone,
-              decoration: _inputDecoration('Téléphone', Icons.phone_outlined),
+              decoration: _inputDecoration(
+                'Téléphone',
+                Icons.phone_outlined,
+              ),
             ),
             const SizedBox(height: 14),
+
+            // SERVICE
             DropdownButtonFormField<String>(
-              value: _selectedService,
-              decoration: _inputDecoration('Service souhaité', Icons.miscellaneous_services_outlined),
-              items: _services.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
-              onChanged: (v) => setState(() => _selectedService = v),
+              initialValue: _selectedService,
+              decoration: _inputDecoration(
+                'Service souhaité',
+                Icons.miscellaneous_services_outlined,
+              ),
+              items: _services.map((s) {
+                return DropdownMenuItem<String>(
+                  value: s,
+                  child: Text(s),
+                );
+              }).toList(),
+              onChanged: _isSending
+                  ? null
+                  : (v) {
+                      setState(() {
+                        _selectedService = v;
+                      });
+                    },
             ),
             const SizedBox(height: 14),
+
+            // MESSAGE
             TextFormField(
               controller: _messageController,
+              enabled: !_isSending,
               maxLines: 5,
-              decoration: _inputDecoration('Votre message *', null).copyWith(alignLabelWithHint: true),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Veuillez écrire un message' : null,
+              decoration: _inputDecoration(
+                'Votre message *',
+                null,
+              ).copyWith(
+                alignLabelWithHint: true,
+              ),
+              validator: (v) {
+                if (v == null || v.trim().isEmpty) {
+                  return 'Veuillez écrire un message';
+                }
+                return null;
+              },
             ),
             const SizedBox(height: 24),
+
+            // BOUTON D'ENVOI
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: _submitForm,
+                onPressed: _isSending ? null : _submitForm,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.accent,
                   foregroundColor: AppColors.black,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 16,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
                   elevation: 0,
                 ),
-                child: const Text('Envoyer le message', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                child: _isSending
+                    ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.black,
+                        ),
+                      )
+                    : const Text(
+                        'Envoyer le message',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                        ),
+                      ),
               ),
             ),
           ],
@@ -248,18 +469,35 @@ class _ContactPageState extends State<ContactPage> {
     );
   }
 
-  InputDecoration _inputDecoration(String label, IconData? icon) {
+  // STYLE DES CHAMPS
+  InputDecoration _inputDecoration(
+    String label,
+    IconData? icon,
+  ) {
     return InputDecoration(
       labelText: label,
-      prefixIcon: icon != null ? Icon(icon, color: AppColors.primary, size: 20) : null,
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      prefixIcon: icon != null
+          ? Icon(
+              icon,
+              color: AppColors.primary,
+              size: 20,
+            )
+          : null,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(color: Colors.grey.shade300),
+        borderSide: BorderSide(
+          color: Colors.grey.shade300,
+        ),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: const BorderSide(
+          color: AppColors.primary,
+          width: 1.5,
+        ),
       ),
       filled: true,
       fillColor: AppColors.background,
