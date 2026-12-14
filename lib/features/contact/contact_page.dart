@@ -1,11 +1,16 @@
 
+import 'dart:convert';
+import 'dart:ui_web' as ui_web;
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:web/web.dart' as web;
 
+import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
-import '../../core/constants/app_constants.dart';
 
 class ContactPage extends StatefulWidget {
   const ContactPage({super.key});
@@ -25,6 +30,9 @@ class _ContactPageState extends State<ContactPage> {
   String? _selectedService;
   bool _isSending = false;
 
+  static const String _mapViewType = 'futurelean-location-map';
+  static bool _isMapRegistered = false;
+
   final List<String> _services = [
     'Visa Étudiant',
     'Visa Travail',
@@ -32,6 +40,35 @@ class _ContactPageState extends State<ContactPage> {
     'Immigration Permanente',
     'Autre',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _registerLocationMap();
+  }
+
+  void _registerLocationMap() {
+    if (_isMapRegistered) return;
+    _isMapRegistered = true;
+
+        final mapEmbedUrl = Uri.https(
+      'www.google.com',
+      '/maps/embed',
+      {
+        'pb': '!4v1797077447351!6m8!1m7!1sCAoSHENJQUJJaER5OXVoZnozLU1USVNxRlJ5bUY5ZVk.!2m2!1d3.846021802445005!2d11.4935267274933!3f6.466293626828019!4f-1.0639268522228633!5f1.9587109090973311',
+      },
+    ).toString();
+
+    ui_web.platformViewRegistry.registerViewFactory(
+      _mapViewType,
+      (int viewId) => web.HTMLIFrameElement()
+        ..src = mapEmbedUrl
+        ..style.border = 'none'
+        ..style.width = '100%'
+        ..style.height = '100%'
+        ..allowFullscreen = true,
+    );
+  }
 
   @override
   void dispose() {
@@ -42,99 +79,144 @@ class _ContactPageState extends State<ContactPage> {
     super.dispose();
   }
 
-  // ENREGISTREMENT DU CONTACT ET PREPARATION DE L'EMAIL
-  
-Future<void> _submitForm() async {
-  if (_isSending) return;
-
-  if (!_formKey.currentState!.validate()) return;
-
-  setState(() {
-    _isSending = true;
-  });
-
-  try {
-    final name = _nameController.text.trim();
-    final email = _emailController.text.trim();
-    final phone = _phoneController.text.trim();
-    final service = _selectedService ?? 'Non précisé';
-    final message = _messageController.text.trim();
-
-    final firestore = FirebaseFirestore.instance;
-
-    final contactRef = firestore.collection('contacts').doc();
-
-    print('Préparation du contact : ${contactRef.id}');
-
-    await contactRef.set({
-      'name': name,
-      'email': email,
-      'phone': phone,
-      'service': service,
-      'message': message,
-      'createdAt': FieldValue.serverTimestamp(),
-      'status': 'unread',
-    }).timeout(const Duration(seconds: 15));
-
-    print('Contact enregistré avec succès !');
-
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Text(
-          'Votre message a bien été enregistré. Nous vous contacterons bientôt.',
-        ),
-        backgroundColor: AppColors.success,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-
-    _formKey.currentState!.reset();
-    _nameController.clear();
-    _emailController.clear();
-    _phoneController.clear();
-    _messageController.clear();
+  // ENREGISTREMENT DU CONTACT ET ENVOI DE L'EMAIL
+  Future<void> _submitForm() async {
+    if (_isSending) return;
+    if (!_formKey.currentState!.validate()) return;
 
     setState(() {
-      _selectedService = null;
+      _isSending = true;
     });
 
-  } catch (e) {
-    print('ERREUR ENREGISTREMENT : $e');
+    try {
+      final name = _nameController.text.trim();
+      final email = _emailController.text.trim();
+      final phone = _phoneController.text.trim();
+      final service = _selectedService ?? 'Non précisé';
+      final message = _messageController.text.trim();
 
-    if (!mounted) return;
+      final firestore = FirebaseFirestore.instance;
+      final contactRef = firestore.collection('contacts').doc();
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Échec de l’enregistrement : $e'),
-        backgroundColor: Colors.red,
-      ),
-    );
+      debugPrint('Préparation du contact : ${contactRef.id}');
 
-  } finally {
-    if (mounted) {
+      await contactRef.set({
+        'name': name,
+        'email': email,
+        'phone': phone,
+        'service': service,
+        'message': message,
+        'createdAt': FieldValue.serverTimestamp(),
+        'status': 'unread',
+      }).timeout(const Duration(seconds: 15));
+
+      // Envoi de l'email via l'API Brevo (clé injectée via secrets.json)
+      const brevoApiKey = String.fromEnvironment('BREVO_API_KEY');
+
+      final response = await http.post(
+        Uri.https('api.brevo.com', '/v3/smtp/email'),
+        headers: {
+          'accept': 'application/json',
+          'api-key': brevoApiKey,
+          'content-type': 'application/json',
+        },
+        body: jsonEncode({
+          'sender': {
+            'name': 'FUTURELEAN Contact',
+            'email': 'anto.flory.future@gmail.com',
+          },
+          'to': [
+            {
+              'email': 'anto.flory.future@gmail.com',
+              'name': 'Équipe FUTURELEAN',
+            }
+          ],
+          'replyTo': {
+            'email': email,
+            'name': name,
+          },
+          'subject': 'Nouveau message ($service) - $name',
+          'htmlContent': '''
+            <h3>Nouveau message depuis le site FUTURELEAN</h3>
+            <p><strong>Nom :</strong> $name</p>
+            <p><strong>Email :</strong> $email</p>
+            <p><strong>Téléphone :</strong> $phone</p>
+            <p><strong>Service souhaité :</strong> $service</p>
+            <p><strong>Message :</strong><br>$message</p>
+          ''',
+        }),
+      );
+
+      if (response.statusCode != 201) {
+        throw Exception(
+          'Erreur Brevo (${response.statusCode}) : ${response.body}',
+        );
+      }
+
+      debugPrint('Contact enregistré avec succès !');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Votre message a bien été enregistré. Nous vous contacterons bientôt.',
+          ),
+          backgroundColor: AppColors.success,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+
+      _formKey.currentState!.reset();
+      _nameController.clear();
+      _emailController.clear();
+      _phoneController.clear();
+      _messageController.clear();
+
       setState(() {
-        _isSending = false;
+        _selectedService = null;
       });
+    } catch (e) {
+      debugPrint('ERREUR ENREGISTREMENT : $e');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Échec de l’enregistrement : $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSending = false;
+        });
+      }
     }
   }
-}
-
 
   // OUVERTURE DE WHATSAPP
   Future<void> _openWhatsApp() async {
-    final url = Uri.parse(
-      'https://wa.me/${AppConstants.whatsapp}',
+    final cleanPhone = AppConstants.whatsapp.replaceAll(
+      RegExp(r'[^0-9]'),
+      '',
+    );
+
+    final url = Uri.https(
+      'wa.me',
+      '/$cleanPhone',
+      {
+        'text': 'Bonjour FUTURELEAN, je souhaite avoir plus d’informations.',
+      },
     );
 
     try {
-      if (await canLaunchUrl(url)) {
-        await launchUrl(
-          url,
-          mode: LaunchMode.externalApplication,
-        );
-      }
+      await launchUrl(
+        url,
+        mode: LaunchMode.platformDefault,
+        webOnlyWindowName: '_blank',
+      );
     } catch (e) {
       if (!mounted) return;
 
@@ -155,14 +237,14 @@ Future<void> _submitForm() async {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isMobile ? 20 : 48,
-                vertical: 40,
-              ),
-              child: isMobile
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: isMobile ? 20 : 48,
+            vertical: 40,
+          ),
+          child: Column(
+            children: [
+              isMobile
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -185,8 +267,10 @@ Future<void> _submitForm() async {
                         ),
                       ],
                     ),
-            ),
-          ],
+              const SizedBox(height: 48),
+              _buildLocationMap(),
+            ],
+          ),
         ),
       ),
     );
@@ -249,7 +333,7 @@ Future<void> _submitForm() async {
             backgroundColor: const Color(0xFF25D366),
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(
-              horizontal: 22,
+              horizontal: 24,
               vertical: 14,
             ),
             shape: RoundedRectangleBorder(
@@ -262,21 +346,24 @@ Future<void> _submitForm() async {
     );
   }
 
-  // LIGNE D'INFORMATION
-  Widget _infoRow(
-    IconData icon,
-    String label,
-    String value,
-  ) {
+  Widget _infoRow(IconData icon, String label, String value) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          icon,
-          color: AppColors.primary,
-          size: 20,
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(
+            icon,
+            color: AppColors.primary,
+            size: 20,
+          ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 14),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,7 +371,8 @@ Future<void> _submitForm() async {
               Text(
                 label,
                 style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textLight,
+                  color: AppColors.textSecondary,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 2),
@@ -305,14 +393,14 @@ Future<void> _submitForm() async {
   // FORMULAIRE DE CONTACT
   Widget _buildContactForm() {
     return Container(
-      padding: const EdgeInsets.all(26),
+      padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.06),
-            blurRadius: 20,
+            color: AppColors.primary.withValues(alpha: 0.08),
+            blurRadius: 24,
             offset: const Offset(0, 8),
           ),
         ],
@@ -320,145 +408,111 @@ Future<void> _submitForm() async {
       child: Form(
         key: _formKey,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
               'Envoyez-nous un message',
               style: AppTextStyles.h3.copyWith(
+                fontSize: 20,
                 color: AppColors.black,
               ),
             ),
-            const SizedBox(height: 22),
-
-            // NOM COMPLET
+            const SizedBox(height: 20),
             TextFormField(
               controller: _nameController,
-              enabled: !_isSending,
               decoration: _inputDecoration(
                 'Nom complet *',
                 Icons.person_outline,
               ),
-              validator: (v) {
-                if (v == null || v.trim().isEmpty) {
-                  return 'Veuillez entrer votre nom';
-                }
-                return null;
-              },
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty)
+                      ? 'Veuillez entrer votre nom'
+                      : null,
             ),
-            const SizedBox(height: 14),
-
-            // EMAIL
+            const SizedBox(height: 16),
             TextFormField(
               controller: _emailController,
-              enabled: !_isSending,
               keyboardType: TextInputType.emailAddress,
               decoration: _inputDecoration(
-                'Email *',
+                'Adresse email *',
                 Icons.email_outlined,
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) {
                   return 'Veuillez entrer votre email';
                 }
-
-                final emailRegex = RegExp(
-                  r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                );
-
-                if (!emailRegex.hasMatch(v.trim())) {
+                if (!v.contains('@')) {
                   return 'Adresse email invalide';
                 }
-
                 return null;
               },
             ),
-            const SizedBox(height: 14),
-
-            // TELEPHONE
+            const SizedBox(height: 16),
             TextFormField(
               controller: _phoneController,
-              enabled: !_isSending,
               keyboardType: TextInputType.phone,
               decoration: _inputDecoration(
-                'Téléphone',
+                'Téléphone (WhatsApp)',
                 Icons.phone_outlined,
               ),
             ),
-            const SizedBox(height: 14),
-
-            // SERVICE
-            DropdownButtonFormField<String>(
+            const SizedBox(height: 16),
+            DropdownButtonFormField(
               initialValue: _selectedService,
               decoration: _inputDecoration(
                 'Service souhaité',
-                Icons.miscellaneous_services_outlined,
+                Icons.work_outline,
               ),
-              items: _services.map((s) {
-                return DropdownMenuItem<String>(
-                  value: s,
-                  child: Text(s),
-                );
-              }).toList(),
-              onChanged: _isSending
-                  ? null
-                  : (v) {
-                      setState(() {
-                        _selectedService = v;
-                      });
-                    },
+              items: _services
+                  .map(
+                    (s) => DropdownMenuItem(
+                      value: s,
+                      child: Text(s),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (val) => setState(() => _selectedService = val),
             ),
-            const SizedBox(height: 14),
-
-            // MESSAGE
+            const SizedBox(height: 16),
             TextFormField(
               controller: _messageController,
-              enabled: !_isSending,
-              maxLines: 5,
+              maxLines: 4,
               decoration: _inputDecoration(
                 'Votre message *',
-                null,
-              ).copyWith(
-                alignLabelWithHint: true,
+                Icons.message_outlined,
               ),
-              validator: (v) {
-                if (v == null || v.trim().isEmpty) {
-                  return 'Veuillez écrire un message';
-                }
-                return null;
-              },
+              validator: (v) =>
+                  (v == null || v.trim().isEmpty)
+                      ? 'Veuillez écrire votre message'
+                      : null,
             ),
             const SizedBox(height: 24),
-
-            // BOUTON D'ENVOI
             SizedBox(
-              width: double.infinity,
+              height: 50,
               child: ElevatedButton(
                 onPressed: _isSending ? null : _submitForm,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.accent,
-                  foregroundColor: AppColors.black,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 16,
-                  ),
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   elevation: 0,
                 ),
                 child: _isSending
                     ? const SizedBox(
-                        height: 22,
                         width: 22,
+                        height: 22,
                         child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.black,
+                          strokeWidth: 2.5,
+                          color: Colors.white,
                         ),
                       )
                     : const Text(
                         'Envoyer le message',
                         style: TextStyle(
+                          fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          fontSize: 15,
                         ),
                       ),
               ),
@@ -469,38 +523,54 @@ Future<void> _submitForm() async {
     );
   }
 
-  // STYLE DES CHAMPS
-  InputDecoration _inputDecoration(
-    String label,
-    IconData? icon,
-  ) {
+  InputDecoration _inputDecoration(String label, IconData icon) {
     return InputDecoration(
       labelText: label,
-      prefixIcon: icon != null
-          ? Icon(
-              icon,
-              color: AppColors.primary,
-              size: 20,
-            )
-          : null,
+      prefixIcon: Icon(
+        icon,
+        color: AppColors.primary,
+        size: 20,
+      ),
+      filled: true,
+      fillColor: AppColors.background,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: BorderSide(
-          color: Colors.grey.shade300,
-        ),
+        borderSide: BorderSide(color: Colors.grey.shade200),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(
+        borderSide: BorderSide(
           color: AppColors.primary,
           width: 1.5,
         ),
       ),
-      filled: true,
-      fillColor: AppColors.background,
+    );
+  }
+
+  // CARTE DE LOCALISATION INTERACTIVE
+  Widget _buildLocationMap() {
+    return Container(
+      height: 360,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: const HtmlElementView(viewType: _mapViewType),
+      ),
     );
   }
 }

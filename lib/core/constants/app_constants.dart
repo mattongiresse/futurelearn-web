@@ -5,8 +5,8 @@ class AppConstants {
   
   // Coordonnées (à modifier avec les vraies infos)
   static const String email = 'anto.flory.future@gmail.com';
-  static const String phone = '237 674 45 92 36';
-  static const String whatsapp = '237 674 45 92 36'; // Format international sans espaces
+  static const String phone = '237674459236';
+  static const String whatsapp = '237674459236'; // Format international sans espaces
   static const String address = 'Yaounde 3(BIYEM-ASSI), Rue 7.265';
 
   // Réseaux sociaux (optionnel)

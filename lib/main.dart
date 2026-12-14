@@ -43,12 +43,6 @@ class FutureleanApp extends StatelessWidget {
         Locale('en'),
       ],
 
-      builder: (context, child) {
-        return MaterialUiCompatibilityBridge(
-          child: child!,
-        );
-      },
-
       routerConfig: AppRouter.router,
     );
   }

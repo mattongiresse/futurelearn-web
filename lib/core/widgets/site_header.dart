@@ -42,28 +42,42 @@ class SiteHeader extends StatelessWidget {
       child: Row(
         children: [
           // Logo
-          Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: AppColors.accent,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(Icons.public, color: AppColors.black, size: 20),
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: () => context.go('/'),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(7),
+                      child: Image.asset(
+                        'assets/images/logo.png',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    'FUTURELEARN',
+                    style: AppTextStyles.h4.copyWith(
+                      color: Colors.white,
+                      fontSize: isMobile ? 15 : 17,
+                      letterSpacing: 0.8,
+                      fontWeight: FontWeight.w700,
+                      decoration: TextDecoration.none,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Text(
-                'FUTURELEAN',
-                style: AppTextStyles.h4.copyWith(
-                  color: Colors.white,
-                  fontSize: isMobile ? 15 : 17,
-                  letterSpacing: 0.8,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
+            ),
           ),
 
           const Spacer(),
@@ -74,23 +88,25 @@ class SiteHeader extends StatelessWidget {
                   isActive: currentRoute == item['route']),
               const SizedBox(width: 8),
             ],
-            const SizedBox(width: 8),
-            ElevatedButton(
-              onPressed: () => context.go('/contact'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.accent,
-                foregroundColor: AppColors.black,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(30),
+            if (currentRoute != '/contact') ...[
+              const SizedBox(width: 8),
+              ElevatedButton(
+                onPressed: () => context.go('/contact'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: AppColors.black,
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  elevation: 0,
                 ),
-                elevation: 0,
+                child: const Text(
+                  'Consultation',
+                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                ),
               ),
-              child: const Text(
-                'Consultation',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
-              ),
-            ),
+            ],
           ] else
             // Mobile : le menu burger ouvre la liste des pages
             PopupMenuButton<String>(
