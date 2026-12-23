@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
-//import '../../core/widgets/site_header.dart';
+import '../../core/widgets/site_footer.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -16,9 +17,6 @@ class AboutPage extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Header
-           // const SiteHeader(currentRoute: '/about'),
-
             // Hero
             Container(
               width: double.infinity,
@@ -37,7 +35,7 @@ class AboutPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'FUTURELEAN AND SERVICE',
+                    'FUTURELEARN AND SERVICES',
                     style: AppTextStyles.h1.copyWith(
                       color: Colors.white,
                       fontSize: isMobile ? 24 : 34,
@@ -68,9 +66,12 @@ class AboutPage extends StatelessWidget {
                   _sectionTitle('Qui sommes-nous ?'),
                   const SizedBox(height: 14),
                   Text(
-                    'FUTURELEAN AND SERVICE est une agence d\'immigration dédiée à accompagner les personnes dans la réalisation de leurs projets d\'études, de travail ou d\'installation à l\'étranger.\n\n'
+                    'FUTURELEARN AND SERVICES est une agence d\'immigration dédiée à accompagner les personnes dans la réalisation de leurs projets d\'études, de travail ou d\'installation à l\'étranger.\n\n'
                     'Nous mettons un point d\'honneur à offrir un service transparent, professionnel et personnalisé. Chaque dossier est traité avec rigueur et un suivi attentif.',
-                    style: AppTextStyles.bodyLarge.copyWith(height: 1.65, color: AppColors.textSecondary),
+                    style: AppTextStyles.bodyLarge.copyWith(
+                      height: 1.65,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 40),
 
@@ -78,22 +79,44 @@ class AboutPage extends StatelessWidget {
                   const SizedBox(height: 14),
                   Text(
                     'Faciliter les démarches d\'immigration en apportant expertise, clarté et accompagnement humain à chaque étape du parcours.',
-                    style: AppTextStyles.bodyLarge.copyWith(height: 1.65, color: AppColors.textSecondary),
+                    style: AppTextStyles.bodyLarge.copyWith(
+                      height: 1.65,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(height: 40),
 
                   _sectionTitle('Nos valeurs'),
                   const SizedBox(height: 24),
-                  _valueItem(Icons.verified_rounded, 'Professionnalisme', 'Une expertise solide et un travail soigné sur chaque dossier.'),
+                  _valueItem(
+                    Icons.verified_rounded,
+                    'Professionnalisme',
+                    'Une expertise solide et un travail soigné sur chaque dossier.',
+                  ),
                   const SizedBox(height: 18),
-                  _valueItem(Icons.visibility_rounded, 'Transparence', 'Des informations claires et des tarifs sans surprise.'),
+                  _valueItem(
+                    Icons.visibility_rounded,
+                    'Transparence',
+                    'Des informations claires et des tarifs sans surprise.',
+                  ),
                   const SizedBox(height: 18),
-                  _valueItem(Icons.favorite_rounded, 'Accompagnement humain', 'Un suivi personnalisé et une écoute attentive de vos besoins.'),
+                  _valueItem(
+                    Icons.favorite_rounded,
+                    'Accompagnement humain',
+                    'Un suivi personnalisé et une écoute attentive de vos besoins.',
+                  ),
                   const SizedBox(height: 18),
-                  _valueItem(Icons.trending_up_rounded, 'Engagement', 'Nous nous investissons pleinement pour la réussite de votre projet.'),
+                  _valueItem(
+                    Icons.trending_up_rounded,
+                    'Engagement',
+                    'Nous nous investissons pleinement pour la réussite de votre projet.',
+                  ),
                 ],
               ),
             ),
+
+            // Footer global
+            const SiteFooter(),
           ],
         ),
       ),
@@ -104,7 +127,13 @@ class AboutPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(text, style: AppTextStyles.h2.copyWith(fontSize: 24, color: AppColors.black)),
+        Text(
+          text,
+          style: AppTextStyles.h2.copyWith(
+            fontSize: 24,
+            color: AppColors.black,
+          ),
+        ),
         const SizedBox(height: 6),
         Container(
           width: 50,
@@ -136,9 +165,20 @@ class AboutPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: AppTextStyles.h4.copyWith(fontSize: 16, color: AppColors.black)),
+              Text(
+                title,
+                style: AppTextStyles.h4.copyWith(
+                  fontSize: 16,
+                  color: AppColors.black,
+                ),
+              ),
               const SizedBox(height: 4),
-              Text(description, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary)),
+              Text(
+                description,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
             ],
           ),
         ),

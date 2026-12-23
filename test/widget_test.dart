@@ -10,20 +10,16 @@ import 'package:futurelean_and_service/features/services/services_page.dart';
 void main() {
   testWidgets('Le footer global affiche le nom de l agence', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(body: SiteFooter()),
-      ),
+      const MaterialApp(home: Scaffold(body: SiteFooter())),
     );
 
     expect(find.text('FUTURELEARN AND SERVICES'), findsOneWidget);
   });
 
-  testWidgets('La page Services affiche les offres et le footer', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: ServicesPage(),
-      ),
-    );
+  testWidgets('La page Services affiche les offres et le footer', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: ServicesPage()));
     await tester.pumpAndSettle();
 
     expect(find.text('Visa Étudiant'), findsOneWidget);
@@ -32,11 +28,7 @@ void main() {
   });
 
   testWidgets('La page Processus affiche les 5 etapes', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: ProcessPage(),
-      ),
-    );
+    await tester.pumpWidget(const MaterialApp(home: ProcessPage()));
     await tester.pumpAndSettle();
 
     expect(find.text('01'), findsOneWidget);
@@ -45,11 +37,7 @@ void main() {
   });
 
   testWidgets('La page A propos affiche les valeurs', (tester) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: AboutPage(),
-      ),
-    );
+    await tester.pumpWidget(const MaterialApp(home: AboutPage()));
     await tester.pumpAndSettle();
 
     expect(find.text('Professionnalisme'), findsOneWidget);

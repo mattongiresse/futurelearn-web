@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text_styles.dart';
-import '../../core/constants/app_constants.dart';
+import '../../core/widgets/site_footer.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -18,12 +19,12 @@ class HomePage extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-           // _buildHeader(context, isMobile),
+            // _buildHeader(context, isMobile),
             _buildHero(context, isMobile),
             _buildCountries(context, isMobile),
             _buildWhyUs(context, isMobile),
             _buildCta(context, isMobile),
-            _buildFooter(context, isMobile),
+            const SiteFooter(),
           ],
         ),
       ),
@@ -42,11 +43,7 @@ class HomePage extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF0A0A0A),
-            Color(0xFF0D47A1),
-            Color(0xFF1565C0),
-          ],
+          colors: [Color(0xFF0A0A0A), Color(0xFF0D47A1), Color(0xFF1565C0)],
         ),
       ),
       child: Column(
@@ -58,7 +55,9 @@ class HomePage extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.accent.withValues(alpha: 0.15),
               borderRadius: BorderRadius.circular(30),
-              border: Border.all(color: AppColors.accent.withValues(alpha: 0.5)),
+              border: Border.all(
+                color: AppColors.accent.withValues(alpha: 0.5),
+              ),
             ),
             child: Text(
               'Agence d\'immigration de confiance',
@@ -73,14 +72,17 @@ class HomePage extends StatelessWidget {
           const SizedBox(height: 28),
 
           Text(
-            'Réalisez votre projet\nd\'immigration en toute\nsérénité',
-            style: AppTextStyles.h1.copyWith(
-              color: Colors.white,
-              fontSize: isMobile ? 30 : 48,
-              height: 1.15,
-              fontWeight: FontWeight.w800,
-            ),
-          ).animate().fadeIn(delay: 100.ms, duration: 600.ms).slideY(begin: 0.12),
+                'Réalisez votre projet\nd\'immigration en toute\nsérénité',
+                style: AppTextStyles.h1.copyWith(
+                  color: Colors.white,
+                  fontSize: isMobile ? 30 : 48,
+                  height: 1.15,
+                  fontWeight: FontWeight.w800,
+                ),
+              )
+              .animate()
+              .fadeIn(delay: 100.ms, duration: 600.ms)
+              .slideY(begin: 0.12),
 
           const SizedBox(height: 22),
 
@@ -99,57 +101,69 @@ class HomePage extends StatelessWidget {
           const SizedBox(height: 36),
 
           Wrap(
-            spacing: 14,
-            runSpacing: 12,
-            children: [
-              // Bouton principal jaune (forme pilule)
-              ElevatedButton(
-                onPressed: () => context.go('/contact'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.accent,
-                  foregroundColor: AppColors.black,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 26 : 32,
-                    vertical: 16,
+                spacing: 14,
+                runSpacing: 12,
+                children: [
+                  // Bouton principal jaune (forme pilule)
+                  ElevatedButton(
+                    onPressed: () => context.go('/contact'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.accent,
+                      foregroundColor: AppColors.black,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isMobile ? 26 : 32,
+                        vertical: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      elevation: 0,
+                    ),
+                    child: const Text(
+                      'Demander une consultation',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15,
+                      ),
+                    ),
                   ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
+                  // Bouton secondaire
+                  OutlinedButton(
+                    onPressed: () => context.go('/services'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        width: 1.5,
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: isMobile ? 26 : 32,
+                        vertical: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                    ),
+                    child: const Text(
+                      'Découvrir nos services',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 15,
+                      ),
+                    ),
                   ),
-                  elevation: 0,
-                ),
-                child: const Text(
-                  'Demander une consultation',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
-                ),
-              ),
-              // Bouton secondaire
-              OutlinedButton(
-                onPressed: () => context.go('/services'),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: BorderSide(color: Colors.white.withValues(alpha: 0.5), width: 1.5),
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isMobile ? 26 : 32,
-                    vertical: 16,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                ),
-                child: const Text(
-                  'Découvrir nos services',
-                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 15),
-                ),
-              ),
-            ],
-          ).animate().fadeIn(delay: 300.ms, duration: 600.ms).slideY(begin: 0.1),
+                ],
+              )
+              .animate()
+              .fadeIn(delay: 300.ms, duration: 600.ms)
+              .slideY(begin: 0.1),
         ],
       ),
     );
   }
 
-    // ==================== SERVICES ====================
-  
+  // ==================== SERVICES ====================
+
   // ==================== NOS PAYS ====================
   Widget _buildCountries(BuildContext context, bool isMobile) {
     return Container(
@@ -204,9 +218,21 @@ class HomePage extends StatelessWidget {
   // ==================== WHY US ====================
   Widget _buildWhyUs(BuildContext context, bool isMobile) {
     final items = [
-      {'icon': Icons.verified_rounded, 'title': 'Expertise reconnue', 'desc': 'Une équipe expérimentée dans les procédures d\'immigration.'},
-      {'icon': Icons.support_agent_rounded, 'title': 'Suivi personnalisé', 'desc': 'Un accompagnement individuel à chaque étape de votre dossier.'},
-      {'icon': Icons.visibility_rounded, 'title': 'Transparence totale', 'desc': 'Des informations claires et des tarifs sans surprise.'},
+      {
+        'icon': Icons.verified_rounded,
+        'title': 'Expertise reconnue',
+        'desc': 'Une équipe expérimentée dans les procédures d\'immigration.',
+      },
+      {
+        'icon': Icons.support_agent_rounded,
+        'title': 'Suivi personnalisé',
+        'desc': 'Un accompagnement individuel à chaque étape de votre dossier.',
+      },
+      {
+        'icon': Icons.visibility_rounded,
+        'title': 'Transparence totale',
+        'desc': 'Des informations claires et des tarifs sans surprise.',
+      },
     ];
 
     return Container(
@@ -237,25 +263,45 @@ class HomePage extends StatelessWidget {
           const SizedBox(height: 44),
           isMobile
               ? Column(
-                  children: items.map((e) => Padding(
-                    padding: const EdgeInsets.only(bottom: 28),
-                    child: _whyItem(icon: e['icon'] as IconData, title: e['title'] as String, desc: e['desc'] as String),
-                  )).toList(),
+                  children: items
+                      .map(
+                        (e) => Padding(
+                          padding: const EdgeInsets.only(bottom: 28),
+                          child: _whyItem(
+                            icon: e['icon'] as IconData,
+                            title: e['title'] as String,
+                            desc: e['desc'] as String,
+                          ),
+                        ),
+                      )
+                      .toList(),
                 )
               : Row(
-                  children: items.map((e) => Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: _whyItem(icon: e['icon'] as IconData, title: e['title'] as String, desc: e['desc'] as String),
-                    ),
-                  )).toList(),
+                  children: items
+                      .map(
+                        (e) => Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: _whyItem(
+                              icon: e['icon'] as IconData,
+                              title: e['title'] as String,
+                              desc: e['desc'] as String,
+                            ),
+                          ),
+                        ),
+                      )
+                      .toList(),
                 ),
         ],
       ),
     );
   }
 
-  Widget _whyItem({required IconData icon, required String title, required String desc}) {
+  Widget _whyItem({
+    required IconData icon,
+    required String title,
+    required String desc,
+  }) {
     return Column(
       children: [
         Container(
@@ -268,9 +314,19 @@ class HomePage extends StatelessWidget {
           child: Icon(icon, color: AppColors.primary, size: 28),
         ),
         const SizedBox(height: 16),
-        Text(title, style: AppTextStyles.h4.copyWith(color: AppColors.black), textAlign: TextAlign.center),
+        Text(
+          title,
+          style: AppTextStyles.h4.copyWith(color: AppColors.black),
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 8),
-        Text(desc, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary), textAlign: TextAlign.center),
+        Text(
+          desc,
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: AppColors.textSecondary,
+          ),
+          textAlign: TextAlign.center,
+        ),
       ],
     );
   }
@@ -279,8 +335,14 @@ class HomePage extends StatelessWidget {
   Widget _buildCta(BuildContext context, bool isMobile) {
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.symmetric(horizontal: isMobile ? 20 : 40, vertical: 20),
-      padding: EdgeInsets.symmetric(horizontal: isMobile ? 28 : 48, vertical: isMobile ? 36 : 48),
+      margin: EdgeInsets.symmetric(
+        horizontal: isMobile ? 20 : 40,
+        vertical: 20,
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 28 : 48,
+        vertical: isMobile ? 36 : 48,
+      ),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF0A0A0A), Color(0xFF0D47A1)],
@@ -298,13 +360,18 @@ class HomePage extends StatelessWidget {
         children: [
           Text(
             'Prêt à démarrer votre projet ?',
-            style: AppTextStyles.h2.copyWith(color: Colors.white, fontSize: isMobile ? 22 : 28),
+            style: AppTextStyles.h2.copyWith(
+              color: Colors.white,
+              fontSize: isMobile ? 22 : 28,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 12),
           Text(
             'Contactez-nous dès aujourd\'hui pour une première consultation.',
-            style: AppTextStyles.bodyLarge.copyWith(color: Colors.white.withValues(alpha: 0.85)),
+            style: AppTextStyles.bodyLarge.copyWith(
+              color: Colors.white.withValues(alpha: 0.85),
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
@@ -314,7 +381,9 @@ class HomePage extends StatelessWidget {
               backgroundColor: AppColors.accent,
               foregroundColor: AppColors.black,
               padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(30),
+              ),
               elevation: 0,
             ),
             child: const Text(
@@ -328,63 +397,17 @@ class HomePage extends StatelessWidget {
   }
 
   // ==================== FOOTER ====================
-  Widget _buildFooter(BuildContext context, bool isMobile) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: isMobile ? 24 : 40, vertical: 36),
-      color: AppColors.black,
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 30,
-                height: 30,
-                decoration: BoxDecoration(
-                  color: AppColors.accent,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(Icons.public, color: AppColors.black, size: 16),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                AppConstants.appName,
-                style: AppTextStyles.h4.copyWith(color: Colors.white, fontSize: 15),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text(
-            AppConstants.tagline,
-            style: AppTextStyles.bodyMedium.copyWith(color: Colors.white.withValues(alpha: 0.6)),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-          Divider(color: Colors.white.withValues(alpha: 0.1)),
-          const SizedBox(height: 16),
-          Text(
-            '© ${DateTime.now().year} FUTURELEAN AND SERVICE. Tous droits réservés.',
-            style: AppTextStyles.bodySmall.copyWith(color: Colors.white.withValues(alpha: 0.4)),
-          ),
-        ],
-      ),
-    );
-  }
 }
-
 
 class CountriesMarquee extends StatefulWidget {
   const CountriesMarquee({super.key});
 
   @override
-  State<CountriesMarquee> createState() =>
-      _CountriesMarqueeState();
+  State<CountriesMarquee> createState() => _CountriesMarqueeState();
 }
 
 class _CountriesMarqueeState extends State<CountriesMarquee>
     with SingleTickerProviderStateMixin {
-
   late final AnimationController _controller;
 
   static const double cardWidth = 160;
@@ -401,8 +424,7 @@ class _CountriesMarqueeState extends State<CountriesMarquee>
     {'name': 'Chine', 'code': 'cn'},
   ];
 
-  double get sequenceWidth =>
-      countries.length * (cardWidth + gap);
+  double get sequenceWidth => countries.length * (cardWidth + gap);
 
   @override
   void initState() {
@@ -468,49 +490,47 @@ class _CountriesMarqueeState extends State<CountriesMarquee>
     );
   }
 
-  
-@override
-Widget build(BuildContext context) {
-  return ClipRect(
-    child: SizedBox(
-      height: 160,
-      width: double.infinity,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          return Stack(
-            clipBehavior: Clip.hardEdge,
-            children: [
-              AnimatedBuilder(
-                animation: _controller,
-                builder: (context, child) {
-                  final offset =
-                      -sequenceWidth +
-                      (_controller.value * sequenceWidth);
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: SizedBox(
+        height: 160,
+        width: double.infinity,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, child) {
+                    final offset =
+                        -sequenceWidth + (_controller.value * sequenceWidth);
 
-                  return Positioned(
-                    left: offset,
-                    top: 0,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        for (final country in countries) ...[
-                          countryCard(country),
-                          const SizedBox(width: gap),
+                    return Positioned(
+                      left: offset,
+                      top: 0,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (final country in countries) ...[
+                            countryCard(country),
+                            const SizedBox(width: gap),
+                          ],
+                          for (final country in countries) ...[
+                            countryCard(country),
+                            const SizedBox(width: gap),
+                          ],
                         ],
-                        for (final country in countries) ...[
-                          countryCard(country),
-                          const SizedBox(width: gap),
-                        ],
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ],
-          );
-        },
+                      ),
+                    );
+                  },
+                ),
+              ],
+            );
+          },
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

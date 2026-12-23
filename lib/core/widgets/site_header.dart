@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+
 import '../theme/app_colors.dart';
 import '../theme/app_text_styles.dart';
 
@@ -84,8 +85,12 @@ class SiteHeader extends StatelessWidget {
 
           if (!isMobile) ...[
             for (final item in _items) ...[
-              _navPill(context, item['title']!, item['route']!,
-                  isActive: currentRoute == item['route']),
+              _navPill(
+                context,
+                item['title']!,
+                item['route']!,
+                isActive: currentRoute == item['route'],
+              ),
               const SizedBox(width: 8),
             ],
             if (currentRoute != '/contact') ...[
@@ -95,7 +100,10 @@ class SiteHeader extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.accent,
                   foregroundColor: AppColors.black,
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30),
                   ),
@@ -110,9 +118,15 @@ class SiteHeader extends StatelessWidget {
           ] else
             // Mobile : le menu burger ouvre la liste des pages
             PopupMenuButton<String>(
-              icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 28),
+              icon: const Icon(
+                Icons.menu_rounded,
+                color: Colors.white,
+                size: 28,
+              ),
               color: AppColors.black,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
               onSelected: (route) {
                 if (route != currentRoute) context.go(route);
               },
@@ -140,9 +154,16 @@ class SiteHeader extends StatelessWidget {
   }
 
   // Bouton de navigation en forme de pilule (même style que la Home)
-  Widget _navPill(BuildContext context, String title, String route, {bool isActive = false}) {
+  Widget _navPill(
+    BuildContext context,
+    String title,
+    String route, {
+    bool isActive = false,
+  }) {
     return Material(
-      color: isActive ? AppColors.accent.withValues(alpha: 0.2) : Colors.transparent,
+      color: isActive
+          ? AppColors.accent.withValues(alpha: 0.2)
+          : Colors.transparent,
       borderRadius: BorderRadius.circular(30),
       child: InkWell(
         onTap: () => context.go(route),
@@ -159,7 +180,9 @@ class SiteHeader extends StatelessWidget {
           child: Text(
             title,
             style: TextStyle(
-              color: isActive ? AppColors.accent : Colors.white.withValues(alpha: 0.9),
+              color: isActive
+                  ? AppColors.accent
+                  : Colors.white.withValues(alpha: 0.9),
               fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
               fontSize: 14,
             ),

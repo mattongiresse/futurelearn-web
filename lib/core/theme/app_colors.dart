@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   // === Couleurs principales FUTURELEAN ===
-  static const Color primary = Color(0xFF0D47A1);      // Bleu profond
+  static const Color primary = Color(0xFF0D47A1); // Bleu profond
   static const Color primaryLight = Color(0xFF1976D2); // Bleu moyen
-  static const Color accent = Color(0xFFF9A825);       // Jaune / Or
-  static const Color accentDark = Color(0xFFF57F17);   // Jaune foncé
+  static const Color accent = Color(0xFFF9A825); // Jaune / Or
+  static const Color accentDark = Color(0xFFF57F17); // Jaune foncé
 
   // === Noirs & textes ===
   static const Color black = Color(0xFF0A0A0A);
