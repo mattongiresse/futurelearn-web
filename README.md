@@ -1,7 +1,7 @@
 # FUTURELEARN AND SERVICES — site web
 
 Site vitrine de l'agence d'immigration FUTURELEARN AND SERVICES (Yaoundé).
-Laravel 13 · Inertia 3 · React 19 · TypeScript · Tailwind CSS 4 · Motion.
+Laravel 13 · Inertia 3 · React 19 · TypeScript · Tailwind CSS 4 · Motion · police Geist.
 
 ## Démarrer en local
 
@@ -19,17 +19,15 @@ Tests : `php artisan test`
 
 | Contenu | Fichier |
 |---|---|
-| Destinations, services, témoignages | `database/seeders/*Seeder.php`, puis `php artisan db:seed` |
+| Destinations et services | `database/seeders/*Seeder.php`, puis `php artisan db:seed` |
 | Coordonnées, WhatsApp, carte, valeurs, étapes du processus | `config/site.php` |
 | Photos | `public/images/` (crédits dans `public/images/CREDITS.md`) |
 | Pages | `resources/js/pages/` |
-| Couleurs et typographies | `resources/css/app.css` (bloc `@theme`) |
+| Couleurs pastel et typographie | `resources/css/app.css` (bloc `@theme`) |
 
 Les seeders peuvent être relancés sans créer de doublons. Un élément peut être masqué
 sans être supprimé avec la colonne `is_published`.
 
-⚠ Les **témoignages** sont des exemples fictifs : remplacez-les par de vrais avis clients
-(avec leur accord) avant la mise en ligne.
 
 ## Formulaire de contact
 

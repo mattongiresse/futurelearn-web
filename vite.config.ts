@@ -11,9 +11,7 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             fonts: [
-                bunny('Inter Tight', { weights: [400, 500, 600, 700], fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'] }),
-                bunny('Inter', { weights: [400, 500, 600], fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'] }),
-                bunny('Instrument Serif', { weights: [400], styles: ['normal', 'italic'], fallbacks: ['ui-serif', 'Georgia', 'serif'] }),
+                bunny('Geist', { weights: [400, 500, 600], fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'] }),
             ],
         }),
         react(),

@@ -1,90 +1,87 @@
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Check, ChevronDown, Loader2, Mail, MapPin, Phone, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, Loader2 } from 'lucide-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { Reveal, RevealWords } from '@/components/reveal';
-import { Container, Eyebrow } from '@/components/ui';
+import { Container } from '@/components/ui';
 import { WhatsAppIcon } from '@/components/whatsapp-fab';
 import { easeOutExpo } from '@/lib/motion';
 import { cn, whatsappUrl } from '@/lib/utils';
 
 export default function Contact({ services }: { services: string[] }) {
-    const { site } = usePage().props;
-    const { contact } = site;
+    const { contact } = usePage().props.site;
+    const whatsapp = whatsappUrl(contact.whatsapp, contact.whatsapp_message);
+
+    const channels = [
+        { label: 'WhatsApp', value: contact.phone_display, href: whatsapp, external: true },
+        { label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
+        { label: 'Téléphone', value: contact.phone_display, href: `tel:${contact.phone}` },
+        { label: 'Adresse', value: `${contact.address}, ${contact.city}`, href: contact.map_link, external: true },
+    ];
 
     return (
         <>
             <Head title="Contact" />
 
-            <section className="relative overflow-hidden pt-32 pb-24 sm:pt-40 sm:pb-32">
-                <div aria-hidden className="pointer-events-none absolute -top-40 -right-40 size-[38rem] rounded-full bg-sun/20 blur-[120px]" />
+            <section className="relative pt-36 pb-20 sm:pt-44 sm:pb-28">
 
-                <Container className="relative">
-                    <div className="max-w-4xl">
-                        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: easeOutExpo }}>
-                            <Eyebrow>Contact & consultation</Eyebrow>
-                        </motion.div>
-                        <RevealWords
-                            className="display-xl mt-6"
-                            delay={0.1}
-                            words={['Parlons', 'de', 'votre', <span key="p" className="accent text-sky">projet.</span>]}
-                        />
-                        <motion.p
-                            className="mt-8 max-w-xl text-lg leading-relaxed text-muted"
-                            initial={{ opacity: 0, y: 16 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 1, ease: easeOutExpo, delay: 0.45 }}
-                        >
-                            Remplissez le formulaire ou échangez directement avec notre équipe sur WhatsApp. Nous revenons vers vous très rapidement.
-                        </motion.p>
-                    </div>
+                <Container>
+                    <div className="grid gap-16 lg:grid-cols-12 lg:gap-12">
+                        {/* Colonne gauche : titre et coordonnées */}
+                        <div className="lg:col-span-5">
+                            <div className="lg:sticky lg:top-36">
+                                <RevealWords words={'Parlons de votre projet'.split(' ')} className="h-display" delay={0.1} />
+                                <motion.p
+                                    className="lead mt-7 max-w-md"
+                                    initial={{ opacity: 0, y: 16 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 1, ease: easeOutExpo, delay: 0.4 }}
+                                >
+                                    Décrivez votre situation en quelques lignes. Un conseiller vous répond par email ou sur WhatsApp.
+                                </motion.p>
 
-                    <div className="mt-16 grid gap-6 lg:mt-20 lg:grid-cols-12">
-                        {/* Coordonnées */}
-                        <motion.div
-                            className="flex flex-col gap-4 lg:col-span-5"
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 1, ease: easeOutExpo, delay: 0.55 }}
-                        >
-                            <a
-                                href={whatsappUrl(contact.whatsapp, contact.whatsapp_message)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group relative overflow-hidden rounded-[1.75rem] bg-[#25D366] p-8 text-ink"
-                            >
-                                <div aria-hidden className="absolute -top-16 -right-16 size-48 rounded-full bg-white/20 transition-transform duration-700 ease-out-expo group-hover:scale-125" />
-                                <div className="relative flex items-start justify-between">
-                                    <WhatsAppIcon className="size-10" />
-                                    <span className="flex size-11 items-center justify-center rounded-full bg-ink text-white transition-transform duration-500 ease-out-expo group-hover:rotate-45">
-                                        <ArrowUpRight className="size-5" />
-                                    </span>
-                                </div>
-                                <div className="relative mt-12">
-                                    <div className="font-display text-3xl font-semibold tracking-[-0.035em]">Discuter sur WhatsApp</div>
-                                    <div className="mt-2 text-ink/70">Le moyen le plus rapide de nous joindre · {contact.phone_display}</div>
-                                </div>
-                            </a>
+                                <motion.ul
+                                    className="mt-12 border-t border-line"
+                                    initial={{ opacity: 0, y: 16 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 1, ease: easeOutExpo, delay: 0.55 }}
+                                >
+                                    {channels.map((c) => (
+                                        <li key={c.label} className="border-b border-line">
+                                            <a
+                                                href={c.href}
+                                                {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                                                className="group grid grid-cols-[6.5rem_1fr_auto] items-baseline gap-4 py-5"
+                                            >
+                                                <span className="text-sm text-muted">{c.label}</span>
+                                                <span className="min-w-0 break-words text-ink">{c.value}</span>
+                                                <ArrowUpRight className="size-4 self-center text-ink/25 transition-all duration-500 ease-out-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
+                                            </a>
+                                        </li>
+                                    ))}
+                                </motion.ul>
 
-                            <div className="divide-y divide-line rounded-[1.75rem] bg-mist px-7 py-2">
-                                <ContactRow icon={Mail} label="Email" href={`mailto:${contact.email}`}>
-                                    <span className="break-all">{contact.email}</span>
-                                </ContactRow>
-                                <ContactRow icon={Phone} label="Téléphone" href={`tel:${contact.phone}`}>
-                                    {contact.phone_display}
-                                </ContactRow>
-                                <ContactRow icon={MapPin} label="Adresse" href={contact.map_link} external>
-                                    {contact.address}, {contact.city}
-                                </ContactRow>
+                                <motion.a
+                                    href={whatsapp}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="group mt-8 inline-flex h-12 items-center gap-2.5 rounded-full bg-white px-6 text-[0.95rem] font-medium ring-1 ring-line transition hover:ring-ink/25"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ duration: 1, delay: 0.7 }}
+                                >
+                                    <WhatsAppIcon className="size-4 text-[#1fa855]" />
+                                    Écrire sur WhatsApp
+                                </motion.a>
                             </div>
-                        </motion.div>
+                        </div>
 
-                        {/* Formulaire */}
+                        {/* Colonne droite : formulaire */}
                         <motion.div
                             className="lg:col-span-7"
-                            initial={{ opacity: 0, y: 30 }}
+                            initial={{ opacity: 0, y: 24 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 1, ease: easeOutExpo, delay: 0.65 }}
+                            transition={{ duration: 1.1, ease: easeOutExpo, delay: 0.35 }}
                         >
                             <ContactForm services={services} />
                         </motion.div>
@@ -93,53 +90,34 @@ export default function Contact({ services }: { services: string[] }) {
             </section>
 
             {/* Carte */}
-            <section className="pb-24 sm:pb-32">
+            <section className="pb-20 sm:pb-28">
                 <Container>
-                    <Reveal className="relative overflow-hidden rounded-[2rem] bg-mist ring-1 ring-line">
+                    <Reveal className="overflow-hidden rounded-[2rem] bg-white p-2">
                         <iframe
                             src={contact.map_embed}
                             title="Localisation de l'agence FUTURELEARN à Yaoundé"
-                            className="h-[26rem] w-full grayscale-[35%] sm:h-[32rem]"
+                            className="h-[22rem] w-full rounded-[1.6rem] grayscale-[60%] transition-[filter] duration-700 hover:grayscale-0 sm:h-[28rem]"
                             loading="lazy"
                             referrerPolicy="no-referrer-when-downgrade"
                             allowFullScreen
                         />
-                        <div className="absolute bottom-4 left-4 max-w-xs rounded-2xl bg-white p-5 shadow-xl sm:bottom-6 sm:left-6">
-                            <div className="eyebrow text-ink/50">Nous retrouver</div>
-                            <div className="mt-2 font-display text-xl font-semibold tracking-[-0.03em]">{contact.city}</div>
-                            <div className="mt-1 text-sm text-muted">{contact.address}</div>
+                        <div className="flex flex-col gap-2 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                            <p className="text-ink">
+                                {contact.address}, {contact.city}
+                            </p>
                             <a
                                 href={contact.map_link}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-sky-deep hover:text-ink"
+                                className="inline-flex items-center gap-1.5 text-[0.95rem] text-muted transition-colors hover:text-ink"
                             >
-                                Itinéraire <ArrowUpRight className="size-4" />
+                                Ouvrir l'itinéraire <ArrowUpRight className="size-4" />
                             </a>
                         </div>
                     </Reveal>
                 </Container>
             </section>
         </>
-    );
-}
-
-function ContactRow({ icon: Icon, label, href, external, children }: { icon: LucideIcon; label: string; href: string; external?: boolean; children: ReactNode }) {
-    return (
-        <a
-            href={href}
-            {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            className="group flex items-center gap-4 py-5"
-        >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-white text-sky-deep transition-colors duration-300 group-hover:bg-sun group-hover:text-ink">
-                <Icon className="size-5" strokeWidth={1.7} />
-            </span>
-            <span className="min-w-0 flex-1">
-                <span className="block text-xs text-muted">{label}</span>
-                <span className="mt-0.5 block font-medium">{children}</span>
-            </span>
-            <ArrowUpRight className="size-4 text-ink/30 transition-all duration-500 ease-out-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-ink" />
-        </a>
     );
 }
 
@@ -159,7 +137,8 @@ function ContactForm({ services }: { services: string[] }) {
         message: '',
         website: '', // piège à robots, invisible
     });
-    const { data, setData, errors, processing } = form;
+    const { data, setData, processing } = form;
+    const errors = form.errors as Record<string, string | undefined>;
 
     const submit = (e: FormEvent) => {
         e.preventDefault();
@@ -173,59 +152,86 @@ function ContactForm({ services }: { services: string[] }) {
     };
 
     return (
-        <div className="relative h-full overflow-hidden rounded-[1.75rem] bg-white p-7 ring-1 ring-line sm:p-10">
+        <div className="rounded-[2rem] bg-white p-7 sm:p-12">
             <AnimatePresence mode="wait" initial={false}>
                 {sentMessage ? (
                     <motion.div
                         key="sent"
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
+                        exit={{ opacity: 0, y: -16 }}
                         transition={{ duration: 0.6, ease: easeOutExpo }}
-                        className="flex h-full min-h-[30rem] flex-col items-center justify-center text-center"
+                        className="flex min-h-[34rem] flex-col items-start justify-center"
                     >
                         <motion.span
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
-                            transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.15 }}
-                            className="flex size-20 items-center justify-center rounded-full bg-sun"
+                            transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }}
+                            className="flex size-14 items-center justify-center rounded-full bg-mint"
                         >
-                            <Check className="size-9 text-ink" strokeWidth={2.4} />
+                            <Check className="size-6" strokeWidth={2} />
                         </motion.span>
-                        <h2 className="mt-8 font-display text-3xl font-semibold tracking-[-0.035em]">Message envoyé</h2>
-                        <p className="mt-4 max-w-sm leading-relaxed text-muted">{sentMessage}</p>
+                        <h2 className="mt-8 text-3xl font-medium tracking-[-0.035em]">Merci, c'est envoyé.</h2>
+                        <p className="lead mt-3 max-w-md">{sentMessage}</p>
                         <button
                             type="button"
                             onClick={() => setSentMessage(null)}
-                            className="mt-8 rounded-full border border-line px-5 py-2.5 text-sm font-medium transition-colors hover:border-ink"
+                            className="mt-10 border-b border-ink/20 pb-0.5 text-[0.95rem] font-medium transition-colors hover:border-ink"
                         >
                             Envoyer un autre message
                         </button>
                     </motion.div>
                 ) : (
-                    <motion.form
-                        key="form"
-                        onSubmit={submit}
-                        noValidate
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.4 }}
-                    >
-                        <h2 className="font-display text-2xl font-semibold tracking-[-0.03em]">Envoyez-nous un message</h2>
-                        <p className="mt-2 text-sm text-muted">Les champs marqués d'un * sont obligatoires.</p>
+                    <motion.form key="form" onSubmit={submit} noValidate initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                        {/* Choix du service en pastilles */}
+                        <fieldset>
+                            <legend className="text-sm text-muted">Votre projet</legend>
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                {services.map((s) => (
+                                    <label key={s} className="cursor-pointer">
+                                        <input
+                                            type="radio"
+                                            name="service"
+                                            value={s}
+                                            checked={data.service === s}
+                                            onChange={() => setData('service', s)}
+                                            className="peer sr-only"
+                                        />
+                                        <span className="inline-flex h-10 items-center rounded-full px-4 text-[0.92rem] text-ink-soft ring-1 ring-line transition-all duration-300 peer-checked:bg-ink peer-checked:text-white peer-checked:ring-ink peer-focus-visible:ring-2 peer-focus-visible:ring-accent hover:ring-ink/30">
+                                            {s}
+                                        </span>
+                                    </label>
+                                ))}
+                            </div>
+                            {errors.service && <p className="mt-3 text-sm text-red-600">{errors.service}</p>}
+                        </fieldset>
 
-                        <div className="mt-8 grid gap-5 sm:grid-cols-2">
-                            <Field label="Nom complet *" error={errors.name} className="sm:col-span-2">
-                                <input
-                                    className="field"
-                                    value={data.name}
-                                    onChange={(e) => setData('name', e.target.value)}
-                                    autoComplete="name"
-                                    placeholder="Votre nom et prénom"
-                                />
+                        <AnimatePresence initial={false}>
+                            {data.service === 'Autre' && (
+                                <motion.div
+                                    className="overflow-hidden"
+                                    initial={{ opacity: 0, height: 0 }}
+                                    animate={{ opacity: 1, height: 'auto' }}
+                                    exit={{ opacity: 0, height: 0 }}
+                                    transition={{ duration: 0.45, ease: easeOutExpo }}
+                                >
+                                    <Field label="Précisez votre besoin" error={errors.other_service} className="pt-8">
+                                        <input
+                                            className="field"
+                                            value={data.other_service}
+                                            onChange={(e) => setData('other_service', e.target.value)}
+                                            placeholder="Visa touristique, légalisation de diplômes…"
+                                        />
+                                    </Field>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+
+                        <div className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+                            <Field label="Nom complet" error={errors.name} className="sm:col-span-2">
+                                <input className="field" value={data.name} onChange={(e) => setData('name', e.target.value)} autoComplete="name" placeholder="Jean Dupont" />
                             </Field>
-                            <Field label="Adresse email *" error={errors.email}>
+                            <Field label="Email" error={errors.email}>
                                 <input
                                     type="email"
                                     className="field"
@@ -235,7 +241,7 @@ function ContactForm({ services }: { services: string[] }) {
                                     placeholder="vous@exemple.com"
                                 />
                             </Field>
-                            <Field label="Numéro WhatsApp *" error={errors.phone}>
+                            <Field label="WhatsApp" error={errors.phone}>
                                 <input
                                     type="tel"
                                     className="field"
@@ -245,53 +251,13 @@ function ContactForm({ services }: { services: string[] }) {
                                     placeholder="+237 6XX XX XX XX"
                                 />
                             </Field>
-                            <Field label="Service souhaité *" error={errors.service} className="sm:col-span-2">
-                                <div className="relative">
-                                    <select
-                                        className={cn('field cursor-pointer appearance-none pr-12', !data.service && 'text-muted/70')}
-                                        value={data.service}
-                                        onChange={(e) => setData('service', e.target.value)}
-                                    >
-                                        <option value="" disabled>
-                                            Choisissez un service
-                                        </option>
-                                        {services.map((s) => (
-                                            <option key={s} value={s} className="text-ink">
-                                                {s}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <ChevronDown className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted" />
-                                </div>
-                            </Field>
-
-                            <AnimatePresence initial={false}>
-                                {data.service === 'Autre' && (
-                                    <motion.div
-                                        className="sm:col-span-2"
-                                        initial={{ opacity: 0, height: 0 }}
-                                        animate={{ opacity: 1, height: 'auto' }}
-                                        exit={{ opacity: 0, height: 0 }}
-                                        transition={{ duration: 0.4, ease: easeOutExpo }}
-                                    >
-                                        <Field label="Précisez votre besoin *" error={errors.other_service}>
-                                            <input
-                                                className="field"
-                                                value={data.other_service}
-                                                onChange={(e) => setData('other_service', e.target.value)}
-                                                placeholder="Ex. : visa touristique, légalisation de diplômes…"
-                                            />
-                                        </Field>
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-
-                            <Field label="Votre message *" error={errors.message} className="sm:col-span-2">
+                            <Field label="Message" error={errors.message} className="sm:col-span-2">
                                 <textarea
-                                    className="field min-h-36 resize-y"
+                                    rows={4}
+                                    className="field resize-none"
                                     value={data.message}
                                     onChange={(e) => setData('message', e.target.value)}
-                                    placeholder="Parlez-nous de votre projet : destination, calendrier, situation…"
+                                    placeholder="Destination, calendrier, situation actuelle…"
                                 />
                             </Field>
 
@@ -304,37 +270,34 @@ function ContactForm({ services }: { services: string[] }) {
                             </div>
                         </div>
 
-                        <AnimatePresence>
-                            {(errors as Record<string, string>).form && (
-                                <motion.p
-                                    initial={{ opacity: 0, y: -6 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0 }}
-                                    className="mt-6 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700"
-                                    role="alert"
-                                >
-                                    {(errors as Record<string, string>).form}
-                                </motion.p>
-                            )}
-                        </AnimatePresence>
+                        {errors.form && (
+                            <p className="mt-8 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+                                {errors.form}
+                            </p>
+                        )}
 
-                        <div className="mt-8 flex flex-col-reverse gap-5 sm:flex-row sm:items-center sm:justify-between">
-                            <p className="text-xs leading-relaxed text-muted sm:max-w-[16rem]">
-                                Vos informations servent uniquement à vous répondre. Un accusé de réception vous est envoyé par email.
+                        <div className="mt-12 flex flex-col-reverse gap-5 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="max-w-xs text-sm leading-relaxed text-muted">
+                                Vos informations servent uniquement à vous répondre.{' '}
+                                <Link href="/confidentialite" className="underline decoration-ink/20 underline-offset-4 transition-colors hover:text-ink hover:decoration-ink">
+                                    Confidentialité
+                                </Link>
                             </p>
                             <button
                                 type="submit"
                                 disabled={processing}
-                                className="group inline-flex items-center justify-center gap-3 rounded-full bg-ink py-2 pr-2 pl-7 font-medium text-white transition-colors duration-300 hover:bg-sky disabled:cursor-wait disabled:opacity-70"
+                                className="group inline-flex h-13 items-center justify-center gap-2.5 rounded-full bg-ink px-8 font-medium text-white transition-colors hover:bg-ink-soft disabled:cursor-wait disabled:opacity-70"
                             >
-                                {processing ? 'Envoi en cours…' : 'Envoyer le message'}
-                                <span className="flex size-11 items-center justify-center rounded-full bg-white/10">
-                                    {processing ? (
-                                        <Loader2 className="size-5 animate-spin" />
-                                    ) : (
-                                        <ArrowUpRight className="size-5 transition-transform duration-500 ease-out-expo group-hover:rotate-45" />
-                                    )}
-                                </span>
+                                {processing ? (
+                                    <>
+                                        <Loader2 className="size-4 animate-spin" /> Envoi en cours…
+                                    </>
+                                ) : (
+                                    <>
+                                        Envoyer
+                                        <ArrowRight className="size-4 transition-transform duration-500 ease-out-expo group-hover:translate-x-1" strokeWidth={1.8} />
+                                    </>
+                                )}
                             </button>
                         </div>
                     </motion.form>
@@ -347,20 +310,9 @@ function ContactForm({ services }: { services: string[] }) {
 function Field({ label, error, className, children }: { label: string; error?: string; className?: string; children: ReactNode }) {
     return (
         <label className={cn('block', className)}>
-            <span className="mb-2 block text-sm font-medium text-ink/80">{label}</span>
-            <span className={cn('block', error && '[&_.field]:border-red-400 [&_.field]:bg-red-50/40')}>{children}</span>
-            <AnimatePresence>
-                {error && (
-                    <motion.span
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        className="block overflow-hidden text-sm text-red-600"
-                    >
-                        <span className="block pt-2">{error}</span>
-                    </motion.span>
-                )}
-            </AnimatePresence>
+            <span className="block text-sm text-muted">{label}</span>
+            <span className={cn('block', error && '[&_.field]:border-red-400')}>{children}</span>
+            {error && <span className="block pt-2 text-sm text-red-600">{error}</span>}
         </label>
     );
 }

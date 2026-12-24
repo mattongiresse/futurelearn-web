@@ -39,15 +39,9 @@ export type Service = {
     is_featured: boolean;
 };
 
-export type Testimonial = {
-    id: number;
-    name: string;
-    project: string;
-    destination: string;
-    country_code: string;
-    quote: string;
-    avatar: string;
-    rating: number;
+export type FaqItem = {
+    question: string;
+    answer: string;
 };
 
 export type TextItem = {

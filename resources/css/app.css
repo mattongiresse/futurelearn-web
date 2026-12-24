@@ -4,61 +4,46 @@
 @source '../../storage/framework/views/*.php';
 
 /*
- * Charte FUTURELEARN : couleurs tirées du logo
- *   sun   #FFE433  le soleil jaune
- *   sky   #0A9BE0  l'avion bleu ciel
- *   ink   #0B1220  le noir bleuté (textes, sections sombres)
- *   indigo #3720B0 le texte du logo (touches discrètes)
+ * Charte FUTURELEARN : pastels doux dérivés du logo
+ *   linen   fond de page, blanc cassé chaud
+ *   sky     bleu pastel (l'avion du logo)
+ *   butter  jaune beurre (le soleil du logo)
+ *   lilac   lilas (le texte indigo du logo)
+ *   mint    vert d'eau (WhatsApp)
+ *   ink     texte, presque noir
  */
 @theme {
-    --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-    --font-display: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
-    --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+    --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 
-    --color-ink: #0b1220;
-    --color-ink-2: #141c2e;
-    --color-ink-3: #1f2a40;
-
-    --color-sky: #0a9be0;
-    --color-sky-deep: #0677b0;
-    --color-sky-soft: #e6f5fd;
-
-    --color-sun: #ffe433;
-    --color-sun-deep: #f5c400;
-    --color-sun-soft: #fff9d6;
-
-    --color-indigo: #3720b0;
-
+    --color-linen: #f8f7f3;
     --color-paper: #ffffff;
-    --color-mist: #f4f6f9;
-    --color-line: #e4e8ef;
-    --color-muted: #5b6577;
+    --color-ink: #17191f;
+    --color-ink-soft: #3a3d46;
+    --color-muted: #6e717b;
+    --color-line: #e8e6e0;
+
+    --color-sky: #dceaf7;
+    --color-sky-strong: #b9d5ef;
+    --color-accent: #2f6db5;
+    --color-butter: #f7edc4;
+    --color-lilac: #e7e3f4;
+    --color-mint: #dcefe3;
 
     --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-    --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
-
-    --animate-marquee: marquee 40s linear infinite;
-
-    @keyframes marquee {
-        from { transform: translateX(0); }
-        to { transform: translateX(-50%); }
-    }
 }
 
 @layer base {
     html {
         -webkit-tap-highlight-color: transparent;
-        scroll-padding-top: 6rem;
+        scroll-padding-top: 7rem;
     }
 
     body {
-        @apply bg-paper font-sans text-ink;
-        font-feature-settings: 'cv11', 'ss01';
-        text-rendering: optimizeLegibility;
+        @apply bg-linen font-sans text-ink antialiased;
+        font-feature-settings: 'ss01', 'cv11';
     }
 
     h1, h2, h3, h4 {
-        @apply font-display;
         text-wrap: balance;
     }
 
@@ -67,14 +52,13 @@
     }
 
     ::selection {
-        @apply bg-sun text-ink;
+        @apply bg-sky-strong text-ink;
     }
 
     :focus-visible {
-        @apply outline-2 outline-offset-2 outline-sky;
+        @apply outline-2 outline-offset-2 outline-accent;
     }
 
-    /* Lenis (défilement fluide) */
     html.lenis, html.lenis body { height: auto; }
     .lenis.lenis-smooth { scroll-behavior: auto !important; }
     .lenis.lenis-stopped { overflow: hidden; }
@@ -82,51 +66,38 @@
 
 @layer components {
     .container-site {
-        @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8 lg:px-12;
+        @apply mx-auto w-full max-w-[78rem] px-5 sm:px-8 lg:px-10;
     }
 
-    /* Titres : graisse moyenne, interlettrage serré */
-    .display-xl {
-        @apply font-display font-semibold tracking-[-0.045em];
-        font-size: clamp(2.9rem, 7.4vw, 7rem);
-        line-height: 0.95;
-    }
-
-    .display-lg {
-        @apply font-display font-semibold tracking-[-0.04em];
-        font-size: clamp(2.3rem, 5vw, 4.5rem);
+    /* Titres : graisse moyenne, interlettrage serré, jamais criards */
+    .h-display {
+        @apply font-medium tracking-[-0.045em] text-ink;
+        font-size: clamp(2.6rem, 6.2vw, 5.4rem);
         line-height: 1;
     }
 
-    .display-md {
-        @apply font-display font-semibold tracking-[-0.035em];
-        font-size: clamp(1.9rem, 3.4vw, 3rem);
-        line-height: 1.05;
+    .h-section {
+        @apply font-medium tracking-[-0.04em] text-ink;
+        font-size: clamp(2rem, 3.8vw, 3.3rem);
+        line-height: 1.06;
     }
 
-    /* Mot en italique serif, la touche signature */
-    .accent {
-        @apply font-serif font-normal italic tracking-[-0.01em];
+    .h-card {
+        @apply text-xl font-medium tracking-[-0.025em] text-ink;
     }
 
-    .eyebrow {
-        @apply inline-flex items-center gap-2.5 text-[0.75rem] font-semibold tracking-[0.18em] uppercase;
+    .lead {
+        @apply text-lg leading-relaxed text-muted;
     }
 
-    /* Surlignage jaune "soleil" sous un mot */
-    .highlight {
-        background-image: linear-gradient(var(--color-sun), var(--color-sun));
-        background-repeat: no-repeat;
-        background-size: 100% 0.32em;
-        background-position: 0 88%;
+    /* Panneau arrondi, légèrement en retrait des bords de l'écran */
+    .panel {
+        @apply mx-3 rounded-[2rem] sm:mx-5 sm:rounded-[2.5rem];
     }
 
+    /* Champ de formulaire souligné, sans cadre */
     .field {
-        @apply w-full rounded-2xl border border-line bg-mist px-4 py-3.5 text-[0.95rem] text-ink transition placeholder:text-muted/60 hover:border-ink/20 focus:border-sky focus:bg-white focus:ring-4 focus:ring-sky/10 focus:outline-none;
-    }
-
-    .grain {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+        @apply w-full rounded-none border-0 border-b border-line bg-transparent px-0 py-3 text-lg text-ink transition-colors duration-300 placeholder:text-ink/25 hover:border-ink/30 focus:border-ink focus:ring-0 focus:outline-none;
     }
 }
 

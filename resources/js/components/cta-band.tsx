@@ -1,74 +1,76 @@
 import { usePage } from '@inertiajs/react';
-import { motion, useScroll, useTransform } from 'motion/react';
-import { useRef, type ReactNode } from 'react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { whatsappUrl } from '@/lib/utils';
-import { Reveal } from './reveal';
-import { Button, Container } from './ui';
+import { FlightArc } from './flight-arc';
+import { Reveal, RevealWords } from './reveal';
+import { Button } from './ui';
 import { WhatsAppIcon } from './whatsapp-fab';
 
 type CtaBandProps = {
-    title?: ReactNode;
+    title?: string;
     text?: string;
 };
 
-/** Grand bandeau jaune "soleil" d'appel à l'action, en bas des pages. */
+/** Panneau jaune beurre d'appel à l'action, en bas des pages : un avion traverse le panneau. */
 export function CtaBand({
-    title = (
-        <>
-            Prêt à démarrer
-            <br />
-            votre <span className="accent">projet</span> ?
-        </>
-    ),
-    text = "Contactez-nous dès aujourd'hui pour une première consultation. Nous étudions votre profil et vous proposons le parcours le plus adapté.",
+    title = 'Prêt à démarrer votre projet ?',
+    text = 'Contactez-nous pour une première consultation : nous étudions votre profil et vous proposons le parcours le plus adapté.',
 }: CtaBandProps) {
     const { contact } = usePage().props.site;
-    const ref = useRef<HTMLDivElement>(null);
-    const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-    const rotate = useTransform(scrollYProgress, [0, 1], [-25, 25]);
-    const x = useTransform(scrollYProgress, [0, 1], ['10%', '-10%']);
+
+    const quickLinks = [
+        { icon: Phone, label: contact.phone_display, href: `tel:${contact.phone}` },
+        { icon: Mail, label: contact.email, href: `mailto:${contact.email}` },
+        { icon: MapPin, label: 'Biyem-Assi, Yaoundé', href: contact.map_link, external: true },
+    ];
 
     return (
-        <section className="py-20 sm:py-28">
-            <Container>
-                <div ref={ref} className="relative isolate overflow-hidden rounded-[2rem] bg-sun px-6 py-16 sm:rounded-[2.5rem] sm:px-14 sm:py-24">
-                    {/* Motif du logo : rayures diagonales bleues */}
-                    <motion.div aria-hidden style={{ rotate, x }} className="absolute -right-24 -bottom-40 -z-10 size-[30rem] sm:-right-10 sm:size-[36rem]">
-                        <svg viewBox="0 0 200 200" className="size-full text-sky">
-                            <defs>
-                                <clipPath id="cta-circle">
-                                    <circle cx="100" cy="100" r="100" />
-                                </clipPath>
-                            </defs>
-                            <g clipPath="url(#cta-circle)" stroke="currentColor" strokeWidth="7">
-                                {Array.from({ length: 14 }).map((_, i) => (
-                                    <line key={i} x1={-40 + i * 22} y1="220" x2={80 + i * 22} y2="-20" />
-                                ))}
-                            </g>
-                        </svg>
-                    </motion.div>
-                    <div aria-hidden className="absolute -top-20 -left-20 -z-10 size-72 rounded-full bg-white/40 blur-3xl" />
+        <section className="panel relative my-3 overflow-hidden bg-butter sm:my-5">
 
-                    <Reveal className="max-w-2xl">
-                        <h2 className="display-lg text-ink">{title}</h2>
-                        <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink/70">{text}</p>
-                        <div className="mt-10 flex flex-wrap gap-3">
-                            <Button href="/contact" variant="dark" size="lg">
-                                Prendre rendez-vous
-                            </Button>
-                            <Button
-                                href={whatsappUrl(contact.whatsapp, contact.whatsapp_message)}
-                                external
-                                variant="light"
-                                size="lg"
-                                icon={<WhatsAppIcon className="size-[1.1rem] text-[#1fbe5a]" />}
-                            >
-                                WhatsApp
-                            </Button>
-                        </div>
-                    </Reveal>
-                </div>
-            </Container>
+            {/* Trajectoire Yaoundé → destination, en fond */}
+            <FlightArc
+                d="M40 460 C 260 420, 380 120, 640 150 S 1000 300, 1160 60"
+                viewBox="0 0 1200 500"
+                preserveAspectRatio="xMidYMid slice"
+                duration={9}
+                planeSize={30}
+                strokeWidth={1.5}
+                dash="5 9"
+                className="pointer-events-none absolute inset-0 size-full text-ink/15"
+                planeClassName="text-ink/70"
+            />
+
+            <div className="container-site relative py-20 text-center sm:py-28">
+                <RevealWords as="h2" inView words={title.split(' ')} className="h-section mx-auto max-w-2xl" />
+                <Reveal delay={0.2}>
+                    <p className="lead mx-auto mt-5 max-w-lg text-ink-soft">{text}</p>
+                </Reveal>
+                <Reveal delay={0.3} className="mt-9 flex flex-wrap justify-center gap-3">
+                    <Button href="/contact">Prendre rendez-vous</Button>
+                    <Button
+                        href={whatsappUrl(contact.whatsapp, contact.whatsapp_message)}
+                        external
+                        variant="light"
+                        icon={<WhatsAppIcon className="size-4 text-[#1fa855]" />}
+                    >
+                        WhatsApp
+                    </Button>
+                </Reveal>
+
+                <Reveal delay={0.4} className="mx-auto mt-14 flex max-w-3xl flex-wrap justify-center gap-x-8 gap-y-3 border-t border-ink/10 pt-7 text-sm text-ink-soft">
+                    {quickLinks.map(({ icon: Icon, label, href, external }) => (
+                        <a
+                            key={label}
+                            href={href}
+                            {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                            className="group inline-flex items-center gap-2 transition-colors hover:text-ink"
+                        >
+                            <Icon className="size-4 text-ink/50 transition-colors group-hover:text-ink" strokeWidth={1.7} />
+                            {label}
+                        </a>
+                    ))}
+                </Reveal>
+            </div>
         </section>
     );
 }
