@@ -1,1 +1,0 @@
-{"hosting":{"public":"build/web","ignore":["firebase.json","**/.*","**/node_modules/**"],"rewrites":[{"source":"**","destination":"/index.html"}]},"flutter":{"platforms":{"dart":{"lib/firebase_options.dart":{"projectId":"futurelean-web","configurations":{"web":"1:44287670799:web:a6079fb530ed92f4ad417a"}}}}}}
