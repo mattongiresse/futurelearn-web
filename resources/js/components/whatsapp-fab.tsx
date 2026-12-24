@@ -26,9 +26,8 @@ export function WhatsAppFab() {
             transition={{ delay: 1.4, duration: 0.7, ease: easeOutExpo }}
             whileHover={{ scale: 1.06 }}
             whileTap={{ scale: 0.95 }}
-            className="group fixed right-5 bottom-5 z-40 flex items-center gap-3 rounded-full bg-[#25D366] p-3.5 text-white shadow-[0_12px_40px_-8px_rgba(37,211,102,0.6)] sm:right-8 sm:bottom-8"
+            className="fixed right-5 bottom-5 z-40 flex size-13 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_-10px_rgba(23,25,31,0.35)] sm:right-7 sm:bottom-7"
         >
-            <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-[#25D366]/40 [animation-duration:3s]" />
             <WhatsAppIcon className="size-6" />
         </motion.a>
     );

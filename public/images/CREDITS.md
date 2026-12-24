@@ -22,7 +22,3 @@ Photos Unsplash (licence Unsplash : usage commercial gratuit, sans attribution o
 - `services/assistance_administrative.jpg` — Cytonn Photography — https://unsplash.com/photos/GJao3ZTX9gU
 - `services/conseil_orientation.jpg` — Christina @ wocintechchat.com M — https://unsplash.com/photos/c6wbSBaYxkY
 - `services/formations.jpg` — Vitaly Gariev — https://unsplash.com/photos/RDBb3JUdOnc
-- `temoignages/client_1.jpg` — Olawale Munna — https://unsplash.com/photos/_ObjhzjnMmc
-- `temoignages/client_2.jpg` — K Studios — https://unsplash.com/photos/pvwaNk2E-6E
-- `temoignages/client_3.jpg` — Elizeu Dias — https://unsplash.com/photos/2EGNqazbAMk
-- `temoignages/client_4.jpg` — Jeff Kweba — https://unsplash.com/photos/puCkErM4PmE

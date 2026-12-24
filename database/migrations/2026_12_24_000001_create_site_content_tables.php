@@ -35,20 +35,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('testimonials', function (Blueprint $table) {
-            $table->id();
-            $table->string('name');
-            $table->string('project');
-            $table->string('destination');
-            $table->char('country_code', 2);
-            $table->text('quote');
-            $table->string('avatar');
-            $table->unsignedTinyInteger('rating')->default(5);
-            $table->unsignedSmallInteger('position')->default(0);
-            $table->boolean('is_published')->default(true);
-            $table->timestamps();
-        });
-
         Schema::create('contact_messages', function (Blueprint $table) {
             $table->id();
             $table->string('name');
@@ -65,7 +51,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('contact_messages');
-        Schema::dropIfExists('testimonials');
         Schema::dropIfExists('services');
         Schema::dropIfExists('destinations');
     }

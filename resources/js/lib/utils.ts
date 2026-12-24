@@ -14,3 +14,11 @@ export function whatsappUrl(number: string, message?: string) {
 }
 
 export const pad = (n: number) => String(n).padStart(2, '0');
+
+/** Pays précédés de « au » (masculins) ; les autres prennent « en ». */
+const masculine = new Set(['ca', 'gb', 'lu', 'jp', 'ma', 'sn', 'br', 'pt', 'mx']);
+
+/** « au Canada », « en France »... */
+export function inCountry(name: string, code: string) {
+    return `${masculine.has(code.toLowerCase()) ? 'au' : 'en'} ${name}`;
+}

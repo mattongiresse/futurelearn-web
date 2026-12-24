@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Destination;
 use App\Models\Service;
-use App\Models\Testimonial;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -15,9 +15,9 @@ class PageController extends Controller
         return Inertia::render('home', [
             'destinations' => Destination::published()->get(),
             'services' => Service::published()->get(),
-            'testimonials' => Testimonial::published()->get(),
             'whyUs' => config('site.why_us'),
             'process' => config('site.process'),
+            'faq' => config('site.faq'),
         ]);
     }
 
@@ -25,6 +25,8 @@ class PageController extends Controller
     {
         return Inertia::render('about', [
             'values' => config('site.values'),
+            'roles' => config('site.roles'),
+            'commitments' => config('site.commitments'),
         ]);
     }
 
@@ -40,6 +42,7 @@ class PageController extends Controller
     {
         return Inertia::render('process', [
             'steps' => config('site.process'),
+            'faq' => config('site.faq'),
         ]);
     }
 
@@ -48,5 +51,28 @@ class PageController extends Controller
         return Inertia::render('contact', [
             'services' => config('site.contact_services'),
         ]);
+    }
+
+    public function privacy(): Response
+    {
+        return Inertia::render('privacy', [
+            'updatedAt' => '24 décembre 2026',
+        ]);
+    }
+
+    /** Plan du site pour les moteurs de recherche. */
+    public function sitemap(): HttpResponse
+    {
+        $routes = ['home', 'about', 'services', 'process', 'contact', 'privacy'];
+
+        return response()
+            ->view('sitemap', ['urls' => array_map(fn (string $name) => route($name), $routes)])
+            ->header('Content-Type', 'application/xml');
+    }
+
+    public function robots(): HttpResponse
+    {
+        return response("User-agent: *\nDisallow:\n\nSitemap: ".route('sitemap')."\n")
+            ->header('Content-Type', 'text/plain');
     }
 }

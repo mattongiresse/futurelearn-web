@@ -46,12 +46,26 @@ export function StaggerItem({ children, ...props }: HTMLMotionProps<'div'>) {
  * Titre dont les mots montent un à un, masqués par leur ligne.
  * `words` accepte des chaînes ou des éléments (ex. un mot en italique).
  */
-export function RevealWords({ words, className, delay = 0, as = 'h1' }: { words: ReactNode[]; className?: string; delay?: number; as?: 'h1' | 'h2' }) {
+export function RevealWords({
+    words,
+    className,
+    delay = 0,
+    as = 'h1',
+    inView = false,
+}: {
+    words: ReactNode[];
+    className?: string;
+    delay?: number;
+    as?: 'h1' | 'h2';
+    /** Joue l'animation quand le titre entre dans l'écran (et non au chargement). */
+    inView?: boolean;
+}) {
     const Tag = motion[as];
     const reduce = useReducedMotion();
+    const trigger = inView ? { whileInView: 'show', viewport: { once: true, amount: 0.5 } } : { animate: 'show' };
 
     return (
-        <Tag className={className} initial="hidden" animate="show" variants={stagger(0.06, delay)}>
+        <Tag className={className} initial="hidden" {...trigger} variants={stagger(0.06, delay)}>
             {words.map((word, i) => (
                 <Fragment key={i}>
                     <span className="-mb-[0.2em] inline-block overflow-hidden pb-[0.2em] align-top">
